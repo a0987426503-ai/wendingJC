@@ -150,65 +150,64 @@ function runSeoGate() {
     }
   }
 
-  // 2. Sitemap completeness check
-  const expectedSubSitemaps = [
-    'sitemap-main.xml',
-    'sitemap-reviews.xml',
-    'sitemap-compare.xml',
-    'sitemap-topics.xml',
-    'sitemap-guides.xml',
-  ];
-  const sitemapIndexPath = path.join(DIST_DIR, 'sitemap-index.xml');
-  if (!fs.existsSync(sitemapIndexPath)) {
-    pushError('SITEMAP', '缺少 dist/sitemap-index.xml');
-  } else {
-    const indexXml = fs.readFileSync(sitemapIndexPath, 'utf8');
-    for (const sm of expectedSubSitemaps) {
-      if (!indexXml.includes(`${baseUrl}/${sm}`)) {
-        pushError('SITEMAP', `sitemap-index.xml 未包含子表 ${sm}`);
-      }
-    }
+  // 2. Sitemap completeness check (single sitemap.xml only, no sub-sitemaps)
+  const sitemapXmlFiles = xmlFiles
+    .map((f) => path.relative(DIST_DIR, f).replace(/\\/g, '/'))
+    .filter((rel) => path.basename(rel).toLowerCase().includes('sitemap'));
+  const unexpectedSubSitemaps = sitemapXmlFiles.filter((rel) => rel !== 'sitemap.xml');
+  if (unexpectedSubSitemaps.length > 0) {
+    pushError(
+      'SITEMAP',
+      `仅允许存在单个 sitemap.xml，检测到多余子地图或索引文件: ${unexpectedSubSitemaps.join(', ')}`,
+    );
   }
 
   const sitemapRoutes = new Set();
   const compareSlugsSeen = new Set();
+  const sitemapPath = path.join(DIST_DIR, 'sitemap.xml');
 
-  for (const sm of expectedSubSitemaps) {
-    const smPath = path.join(DIST_DIR, sm);
-    if (!fs.existsSync(smPath)) {
-      pushError('SITEMAP', `缺少子 Sitemap: dist/${sm}`);
-      continue;
+  if (!fs.existsSync(sitemapPath)) {
+    pushError('SITEMAP', '缺少 dist/sitemap.xml');
+  } else {
+    const xml = fs.readFileSync(sitemapPath, 'utf8');
+    if (xml.includes('<sitemapindex') || xml.includes('<sitemap>')) {
+      pushError('SITEMAP', 'dist/sitemap.xml 不得包含 <sitemapindex> 或子 <sitemap> 引用');
     }
-    const xml = fs.readFileSync(smPath, 'utf8');
     const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => decodeHtmlAttr(m[1].trim()));
     if (locs.length === 0) {
-      pushError('SITEMAP', `${sm} 为空，没有任何 <loc> 条目`);
+      pushError('SITEMAP', 'sitemap.xml 为空，没有任何 <loc> 条目');
     }
     for (const loc of locs) {
       if (!loc.startsWith(baseUrl)) {
-        pushError('SITEMAP', `${sm} 中 URL 域名与 site.base_url 不一致: ${loc}`);
+        pushError('SITEMAP', `sitemap.xml 中 URL 域名与 site.base_url 不一致: ${loc}`);
+        continue;
+      }
+      if (loc.endsWith('.xml')) {
+        pushError('SITEMAP', `sitemap.xml 不得包含子地图链接: ${loc}`);
         continue;
       }
       const route = loc.slice(baseUrl.length) || '/';
+      if (sitemapRoutes.has(route)) {
+        pushError('SITEMAP', `sitemap.xml 包含重复路径: ${route}`);
+        continue;
+      }
       sitemapRoutes.add(route);
       const target = routeToDistFile(route);
       if (!fs.existsSync(target)) {
-        pushError('SITEMAP', `${sm} 引用了不存在的页面: ${route}`);
+        pushError('SITEMAP', `sitemap.xml 引用了不存在的页面: ${route}`);
       }
-      if (sm === 'sitemap-compare.xml') {
-        const pairMatch = /^\/compare\/([^/]+)\/$/.exec(route);
-        if (pairMatch) {
-          const slug = pairMatch[1];
-          const parts = slug.split('-vs-');
-          if (parts.length !== 2 || parts[0] >= parts[1]) {
-            pushError('COMPARE_DUP', `对比页 slug 非字母序或格式错误: ${slug}`);
-          }
-          const reversed = `${parts[1]}-vs-${parts[0]}`;
-          if (compareSlugsSeen.has(reversed)) {
-            pushError('COMPARE_DUP', `存在反向重复对比页: ${slug} 与 ${reversed}`);
-          }
-          compareSlugsSeen.add(slug);
+      const pairMatch = /^\/compare\/([^/]+)\/$/.exec(route);
+      if (pairMatch) {
+        const slug = pairMatch[1];
+        const parts = slug.split('-vs-');
+        if (parts.length !== 2 || parts[0] >= parts[1]) {
+          pushError('COMPARE_DUP', `对比页 slug 非字母序或格式错误: ${slug}`);
         }
+        const reversed = `${parts[1]}-vs-${parts[0]}`;
+        if (compareSlugsSeen.has(reversed)) {
+          pushError('COMPARE_DUP', `存在反向重复对比页: ${slug} 与 ${reversed}`);
+        }
+        compareSlugsSeen.add(slug);
       }
     }
   }
@@ -278,9 +277,9 @@ function runSeoGate() {
       }
     }
 
-    // 2. Check indexable page is in sitemaps
+    // 2. Check indexable page is in sitemap.xml
     if (!sitemapRoutes.has(route)) {
-      pushError('SITEMAP_COVERAGE', `可索引页面 ${route} 未收录于任何 dist/sitemap-*.xml`);
+      pushError('SITEMAP_COVERAGE', `可索引页面 ${route} 未收录于 dist/sitemap.xml`);
     }
 
     // Check modified_time vs published_time in meta if present
@@ -475,7 +474,7 @@ function runSeoGate() {
   console.log('[SEO-GATE PASS] 2027 程序化 SEO 构建质检全绿通过');
   console.log('============================================================');
   console.log(`• 检查 HTML 页面总数: ${htmlFiles.length} 页 (title/description/canonical 全通过，无重复)`);
-  console.log(`• 检查 XML 文件总数: ${xmlFiles.length} 个 (5 层 Sitemap + index + feed 全部有效)`);
+  console.log(`• 检查 XML 文件总数: ${xmlFiles.length} 个 (单文件 sitemap.xml + feed.xml 全部有效，无子地图)`);
   console.log(`• Sitemap 覆盖率: ${sitemapRoutes.size}/${htmlFiles.length} (100% 覆盖，无遗漏可索引页)`);
   console.log(`• 对比页去重校验: ${compareSlugsSeen.size} 组 (无反向重复，严格字母序)`);
   console.log(`• 推广外链强校验: ${totalAffiliateAnchors} 处链接 100% 匹配原始 affiliate_url（含 # Hash 与大小写），rel/target 合规，0 处 /go/`);

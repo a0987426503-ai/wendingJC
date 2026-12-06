@@ -39,14 +39,9 @@ function extractUrlsFromSitemaps(targetBaseUrl) {
   const sourceBaseUrl = siteConfig.base_url.replace(/\/$/, '');
   const normalizedTargetBase = targetBaseUrl.replace(/\/$/, '');
 
-  const candidateFiles = [
-    'sitemap.xml',
-    'sitemap-main.xml',
-    'sitemap-reviews.xml',
-    'sitemap-compare.xml',
-    'sitemap-topics.xml',
-    'sitemap-guides.xml',
-  ].filter((name) => fs.existsSync(path.join(DIST_DIR, name)));
+  const candidateFiles = ['sitemap.xml'].filter((name) =>
+    fs.existsSync(path.join(DIST_DIR, name)),
+  );
 
   if (candidateFiles.length === 0) {
     throw new Error(`Missing sitemap XML files under ${DIST_DIR}. Please run "npm run build" first.`);

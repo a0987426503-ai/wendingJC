@@ -49,29 +49,6 @@ export function renderUrlSetXml(entries: SitemapUrlEntry[]): Response {
   });
 }
 
-export function renderSitemapIndexXml(sitemapPaths: string[]): Response {
-  const lastmod = escapeXml(site.data_updated_at);
-  const body = sitemapPaths
-    .map((path) => {
-      const loc = escapeXml(buildAbsoluteUrl(path));
-      return [
-        '  <sitemap>',
-        `    <loc>${loc}</loc>`,
-        `    <lastmod>${lastmod}</lastmod>`,
-        '  </sitemap>',
-      ].join('\n');
-    })
-    .join('\n');
-
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</sitemapindex>\n`;
-
-  return new Response(xml, {
-    headers: {
-      'Content-Type': 'application/xml; charset=utf-8',
-    },
-  });
-}
-
 export function toRfc822UtcDate(isoDate: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
   if (!match) {
