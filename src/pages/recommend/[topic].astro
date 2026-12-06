@@ -1,0 +1,280 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import type { TocItem } from '../../layouts/BaseLayout.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import DisclosureNotice from '../../components/DisclosureNotice.astro';
+import ConversionBox from '../../components/ConversionBox.astro';
+import { site, topics } from '../../lib/catalog.ts';
+import { buildTopicEvaluation } from '../../lib/topics.ts';
+import { formatPerGb, formatYuan, getVariantConfig } from '../../lib/variants.ts';
+
+export function getStaticPaths() {
+  return topics.map((t) => ({
+    params: { topic: t.slug },
+    props: { topicSlug: t.slug },
+  }));
+}
+
+interface Props {
+  topicSlug: string;
+}
+
+const { topicSlug } = Astro.props;
+const cfg = buildTopicEvaluation(topicSlug);
+const { topic, matches } = cfg;
+const variant = getVariantConfig();
+const baseUrl = site.base_url.replace(/\/$/, '');
+
+const neighborTopics = topics.filter((t) => t.slug !== topic.slug);
+
+const tierBadgeClass = {
+  low: 'bg-[var(--tier-low-bg)] text-[var(--tier-low-text)]',
+  medium: 'bg-[var(--tier-medium-bg)] text-[var(--tier-medium-text)]',
+  high: 'bg-[var(--tier-high-bg)] text-[var(--tier-high-text)]',
+};
+
+const tocItems: TocItem[] = [
+  { id: 'topic-demand', text: '1. 该场景真实需求', depth: 2 },
+  { id: 'topic-rules', text: '2. 筛选标准与淘汰条件', depth: 2 },
+  { id: 'topic-brands', text: `3. 逐家分析（${matches.length} 家）`, depth: 2 },
+  { id: 'topic-sub', text: '4. 子场景对照表', depth: 2 },
+  { id: 'topic-faq', text: '5. FAQ 与相邻专题互链', depth: 2 },
+];
+
+const jsonLdSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: topic.title,
+    description: topic.summary,
+    dateModified: topic.updated_at,
+    datePublished: topic.updated_at,
+    author: {
+      '@type': 'Organization',
+      name: site.site_name,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: topic.title,
+    numberOfItems: matches.length,
+    itemListElement: matches.map((m, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: m.brand.name,
+      url: `${baseUrl}/reviews/${m.brand.slug}/`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: cfg.faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.a,
+      },
+    })),
+  },
+];
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '选型专题', href: '/recommend/' },
+  { name: topic.title },
+];
+---
+
+<BaseLayout
+  title={topic.title}
+  description={topic.summary}
+  canonicalPath={`/recommend/${topic.slug}/`}
+  ogType="article"
+  breadcrumbs={breadcrumbs}
+  tocItems={tocItems}
+  jsonLdSchemas={jsonLdSchemas}
+>
+  <!-- 顶部专题概况与入选条件 -->
+  <section class={variant.sectionSurfaceClass}>
+    <div class="mb-2 flex flex-wrap items-center gap-2 text-xs">
+      <span class="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-semibold text-[var(--accent-primary)]">
+        {site.default_year} 场景专题 · 命中 {matches.length} 家
+      </span>
+      <span class="rounded border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2 py-0.5 text-[var(--text-secondary)]">
+        入选条件：{cfg.filterLabel}
+      </span>
+      <span class="text-[var(--text-muted)]">数据更新：{topic.updated_at}</span>
+    </div>
+
+    <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+      {topic.title}
+    </h1>
+    <p class="mt-2.5 text-sm text-[var(--text-secondary)]">
+      {topic.summary}
+    </p>
+    <div class="mt-3 flex flex-wrap gap-1.5 text-[11px] text-[var(--text-muted)]">
+      <span>覆盖核心词：</span>
+      {topic.target_keywords.map((kw) => (
+        <span class="rounded bg-[var(--bg-subtle)] px-2 py-0.5 text-[var(--text-secondary)]">{kw}</span>
+      ))}
+    </div>
+  </section>
+
+  <!-- H2 #1: 该场景真实需求 -->
+  <section id="topic-demand" class={variant.sectionSurfaceClass}>
+    <h2 class="text-xl font-bold text-[var(--text-primary)]">一、该场景真实需求</h2>
+    <p class="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+      {cfg.realDemand}
+    </p>
+  </section>
+
+  <!-- H2 #2: 筛选标准与淘汰条件 -->
+  <section id="topic-rules" class={variant.sectionSurfaceClass}>
+    <h2 class="text-xl font-bold text-[var(--text-primary)]">二、筛选标准与淘汰条件</h2>
+    <div class="mt-3 grid gap-4 md:grid-cols-2 text-xs">
+      <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+        <strong class="text-sm text-[var(--tier-low-text)]">入选标准（命中 {matches.length} 家）</strong>
+        <p class="mt-1.5 text-[var(--text-secondary)]">{cfg.inclusionRule}</p>
+      </div>
+      <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+        <strong class="text-sm text-[var(--tier-high-text)]">淘汰条件（排除 {cfg.excludedCount} 家）</strong>
+        <p class="mt-1.5 text-[var(--text-secondary)]">{cfg.exclusionRule}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- H2 #3: 逐家分析（每家 H3 + 针对性理由 + 评测链接与 AffiliateLink） -->
+  <section id="topic-brands" class={variant.sectionSurfaceClass}>
+    <h2 class="text-xl font-bold text-[var(--text-primary)]">
+      三、逐家分析（共 {matches.length} 家符合条件）
+    </h2>
+
+    <div class="mt-4 space-y-4">
+      {matches.map((m, idx) => (
+        <article class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-[var(--text-muted)]">#{idx + 1}</span>
+              <h3 class="text-lg font-bold text-[var(--text-primary)]">
+                <a href={`/reviews/${m.brand.slug}/`} class="hover:text-[var(--accent-primary)] hover:underline">
+                  {m.brand.name}
+                </a>
+              </h3>
+              {m.brand.featured && (
+                <span class="rounded bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-primary)]">
+                  主推 #{m.brand.featured_order}
+                </span>
+              )}
+              <span class={`rounded-full px-2 py-0.5 text-[11px] font-medium ${tierBadgeClass[m.risk.tier]}`}>
+                {m.risk.tier_label}
+              </span>
+              <span class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)]">
+                参数指数 {m.spec_score.total}/100
+              </span>
+            </div>
+
+            <div class="flex shrink-0 flex-wrap items-center gap-2">
+              <a
+                href={`/reviews/${m.brand.slug}/`}
+                class="inline-flex shrink-0 items-center whitespace-nowrap rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-border)] hover:text-[var(--accent-primary)]"
+              >
+                查看完整评测
+              </a>
+              <AffiliateLink brand={m.brand} variant="primary" class="!px-3.5 !py-1.5 !text-xs" />
+            </div>
+          </div>
+
+          <p class="mt-3 text-sm text-[var(--text-secondary)]">
+            <strong class="text-[var(--text-primary)]">入选理由：</strong>
+            {cfg.getBrandReason(m)}
+          </p>
+
+          <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-[var(--text-muted)]">
+            <span>线路：{m.brand.line_type_raw}</span>
+            <span>协议：{m.brand.protocols_raw}</span>
+            <span>上线年份：{m.brand.launched_year ?? '未公开'}</span>
+            <span>最低月均：{m.lowest_monthly_equiv !== null ? `${m.lowest_monthly_equiv.toFixed(2)} 元/月` : '不适用/未公开'}</span>
+            <span>最低单价：{formatPerGb(m.lowest_per_gb)}</span>
+            {m.brand.promo_code && <span>优惠码：{m.brand.promo_code}</span>}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- H2 #4: 子场景对照表 -->
+  <section id="topic-sub" class={variant.sectionSurfaceClass}>
+    <h2 class="text-xl font-bold text-[var(--text-primary)]">四、子场景对照表</h2>
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full border-collapse text-xs sm:text-sm">
+        <thead>
+          <tr class={variant.tableHeaderClass}>
+            <th class="border-b border-[var(--border-subtle)] px-3 py-2.5">细分场景</th>
+            <th class="border-b border-[var(--border-subtle)] px-3 py-2.5">优先关注样本（≤3家）</th>
+            <th class="border-b border-[var(--border-subtle)] px-3 py-2.5">选择说明</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--border-subtle)]">
+          {cfg.subScenarios.map((sub) => (
+            <tr>
+              <td class="px-3 py-2.5 font-medium text-[var(--text-primary)]">{sub.label}</td>
+              <td class="px-3 py-2.5">
+                {sub.recommended.length > 0 ? (
+                  <div class="flex flex-wrap gap-2">
+                    {sub.recommended.map((m) => (
+                      <a href={`/reviews/${m.brand.slug}/`} class="text-[var(--accent-primary)] hover:underline">
+                        {m.brand.name}（{formatYuan(m.primary_monthly_plan?.price ?? null)}）
+                      </a>
+                    ))}
+                  </div>
+                ) : (
+                  <span class="text-[var(--text-muted)]">当前条件下暂无交集品牌</span>
+                )}
+              </td>
+              <td class="px-3 py-2.5 text-[var(--text-secondary)]">{sub.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- H2 #5: FAQ + 相邻专题互链 -->
+  <section id="topic-faq" class="space-y-5">
+    <div class={variant.sectionSurfaceClass}>
+      <h2 class="text-xl font-bold text-[var(--text-primary)]">五、常见问题与相邻专题互链</h2>
+
+      <div class="mt-4 space-y-2.5">
+        {cfg.faqs.map((faq) => (
+          <details class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+            <summary class="cursor-pointer text-sm font-medium text-[var(--text-primary)]">
+              {faq.q}
+            </summary>
+            <p class="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+              {faq.a}
+            </p>
+          </details>
+        ))}
+      </div>
+
+      <div class="mt-5 border-t border-[var(--border-subtle)] pt-4 text-xs">
+        <span class="text-[var(--text-muted)]">相邻场景专题推荐：</span>
+        <div class="mt-2 flex flex-wrap gap-2">
+          {neighborTopics.map((nt) => (
+            <a
+              href={`/recommend/${nt.slug}/`}
+              class="rounded border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-1 text-[var(--text-primary)] hover:border-[var(--accent-border)] hover:text-[var(--accent-primary)]"
+            >
+              {nt.title.replace(/^2027\s*/, '')}
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <ConversionBox relatedTopicSlugs={neighborTopics.slice(0, 3).map((n) => n.slug)} />
+    <DisclosureNotice />
+  </section>
+</BaseLayout>

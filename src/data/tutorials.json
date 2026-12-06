@@ -1,0 +1,93 @@
+[
+  {
+    "id": "tutorial-clash-verge-setup-2027",
+    "slug": "clash-verge-setup-2027",
+    "title": "2027 Clash Verge Rev 订阅导入与 VLESS/Trojan 分流教程",
+    "client_slug": "clash-verge",
+    "keyword_level": 3,
+    "target_keywords": [
+      "Clash Verge 机场推荐",
+      "Clash Meta 机场推荐",
+      "Clash 订阅机场推荐",
+      "电脑梯子推荐"
+    ],
+    "difficulty": "beginner",
+    "status": "planned",
+    "summary": "面向桌面端用户的极简配置教程，覆盖 Mihomo 内核核验、订阅链接导入、规则分流模式与 TUN 虚拟网卡选择。",
+    "outline": [
+      "核对客户端内核版本与常见传输协议（VLESS / Trojan）兼容性",
+      "关闭原有全局代理后获取并更新订阅配置文件",
+      "区分浏览器系统代理与 TUN 虚拟网卡模式的适用场景"
+    ],
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "tutorial-shadowrocket-setup-2027",
+    "slug": "shadowrocket-setup-2027",
+    "title": "2027 Shadowrocket（小火箭）节点订阅与基础分流配置指南",
+    "client_slug": "shadowrocket",
+    "keyword_level": 3,
+    "target_keywords": [
+      "Shadowrocket 机场推荐",
+      "小火箭机场推荐",
+      "小火箭订阅推荐",
+      "手机梯子推荐"
+    ],
+    "difficulty": "beginner",
+    "status": "planned",
+    "summary": "介绍 iOS 设备导入订阅链接、启用规则配置分流、校准系统时钟与防止后台流量异常消耗的实操步骤。",
+    "outline": [
+      "准备正版客户端并确认订阅地址格式完整",
+      "开启规则配置分流与节点连通性延迟测试",
+      "控制蜂窝网络下后台自动同步导致的配额损耗"
+    ],
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "tutorial-v2rayn-setup-2027",
+    "slug": "v2rayn-setup-2027",
+    "title": "2027 v2rayN 客户端安装与 VLESS 机场订阅使用说明",
+    "client_slug": "v2rayn",
+    "keyword_level": 3,
+    "target_keywords": [
+      "v2rayN 机场推荐",
+      "电脑梯子推荐",
+      "梯子软件推荐",
+      "科学上网软件推荐"
+    ],
+    "difficulty": "beginner",
+    "status": "planned",
+    "summary": "指导 Windows 用户完成 v2rayN 核心文件检查、订阅分组拉取、系统代理清理与本地连通性验证。",
+    "outline": [
+      "确认安装集成 Xray-core 或 sing-box 核心的完整发行版",
+      "添加订阅分组并设置安全的本地路由分流规则",
+      "排除浏览器代理插件冲突并验证终端及网页代理生效"
+    ],
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "tutorial-plan-pricing-evaluation-2027",
+    "slug": "plan-pricing-evaluation-2027",
+    "title": "2027 月付、年付与不限时流量包怎么选：计费模式与避坑手册",
+    "client_slug": null,
+    "keyword_level": 4,
+    "target_keywords": [
+      "便宜机场推荐",
+      "高性价比机场推荐",
+      "不限时机场推荐",
+      "流量包机场推荐",
+      "月付机场推荐",
+      "年付机场推荐",
+      "机场试用"
+    ],
+    "difficulty": "beginner",
+    "status": "planned",
+    "summary": "从计费周期机制出发，解析按月重置、整年固定总量与一次性不限时流量包的适用边界与试错风控原则。",
+    "outline": [
+      "区分按月重置型年付包与整年固定总量包的配额计算差异",
+      "评估一次性不限时按量计费模式的适用场景与预付风险",
+      "坚持先月付单周期验证晚高峰稳定性再做长期决定的选型流程"
+    ],
+    "updated_at": "2027-01-01"
+  }
+]

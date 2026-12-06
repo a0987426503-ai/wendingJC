@@ -1,0 +1,539 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import type { TocItem } from '../../layouts/BaseLayout.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import DisclosureNotice from '../../components/DisclosureNotice.astro';
+import ConversionBox from '../../components/ConversionBox.astro';
+import {
+  comparisonPairs,
+  metricsByBrandId,
+  site,
+} from '../../lib/catalog.ts';
+import { formatPerGb, formatYuan, getVariantConfig } from '../../lib/variants.ts';
+import type { BrandMetrics, ComparisonPair } from '../../types/seo.ts';
+
+export function getStaticPaths() {
+  return comparisonPairs.map((pair) => {
+    const metricA = metricsByBrandId.get(pair.brand_a_id);
+    const metricB = metricsByBrandId.get(pair.brand_b_id);
+    if (!metricA || !metricB) {
+      throw new Error(`Missing BrandMetrics for comparison pair ${pair.slug}`);
+    }
+    return {
+      params: { pair: pair.slug },
+      props: { pair, metricA, metricB },
+    };
+  });
+}
+
+interface Props {
+  pair: ComparisonPair;
+  metricA: BrandMetrics;
+  metricB: BrandMetrics;
+}
+
+const { pair, metricA, metricB } = Astro.props;
+const a = metricA.brand;
+const b = metricB.brand;
+const variant = getVariantConfig();
+const baseUrl = site.base_url.replace(/\/$/, '');
+
+const pageTitle = `${a.name} vs ${b.name} 对比 ${site.default_year}：价格、每 GB 单价与专线参数谁更合适`;
+const pageDescription = `${site.default_year} 年 ${a.name} 与 ${b.name} 一对一客观参数对比：自动核算月付价格差、每 GB 单价差、协议差异、成立年份与不限时流量包支持情况。`;
+
+// Dynamic diff summary calculations
+const aPrimaryPrice = metricA.primary_monthly_plan?.price ?? null;
+const bPrimaryPrice = metricB.primary_monthly_plan?.price ?? null;
+const priceDiff =
+  aPrimaryPrice !== null && bPrimaryPrice !== null
+    ? Math.abs(aPrimaryPrice - bPrimaryPrice)
+    : null;
+
+const aPrimaryPerGb = metricA.primary_monthly_plan?.per_gb ?? null;
+const bPrimaryPerGb = metricB.primary_monthly_plan?.per_gb ?? null;
+const primaryPerGbDiff =
+  aPrimaryPerGb !== null && bPrimaryPerGb !== null
+    ? Math.abs(aPrimaryPerGb - bPrimaryPerGb)
+    : null;
+
+const aLowestPerGb = metricA.lowest_per_gb;
+const bLowestPerGb = metricB.lowest_per_gb;
+const lowestPerGbDiff =
+  aLowestPerGb !== null && bLowestPerGb !== null
+    ? Math.abs(aLowestPerGb - bLowestPerGb)
+    : null;
+
+const aYear = a.launched_year;
+const bYear = b.launched_year;
+const yearDiff =
+  aYear !== null && bYear !== null ? Math.abs(aYear - bYear) : null;
+
+const protocolsEqual = a.protocols_raw === b.protocols_raw;
+const protocolDiffText = protocolsEqual
+  ? `协议一致（均公开支持 ${a.protocols_raw}）`
+  : `${a.name} 支持 ${a.protocols_raw}，${b.name} 支持 ${b.protocols_raw}`;
+
+const nonExpiringDiffText =
+  metricA.has_non_expiring_plan === metricB.has_non_expiring_plan
+    ? metricA.has_non_expiring_plan
+      ? '双方均提供一次性不限时流量包'
+      : '双方均未提供一次性不限时流量包'
+    : metricA.has_non_expiring_plan
+      ? `${a.name} 提供一次性不限时流量包，${b.name} 无此档位`
+      : `${b.name} 提供一次性不限时流量包，${a.name} 无此档位`;
+
+// Determine winner bullets (strictly with actual computed numbers)
+const aWins: string[] = [];
+const bWins: string[] = [];
+
+if (aPrimaryPrice !== null && bPrimaryPrice !== null) {
+  if (aPrimaryPrice < bPrimaryPrice) {
+    aWins.push(
+      `入门月付门槛更低：${formatYuan(aPrimaryPrice)} vs ${formatYuan(bPrimaryPrice)}（低 ${formatYuan(bPrimaryPrice - aPrimaryPrice)}）`,
+    );
+  } else if (bPrimaryPrice < aPrimaryPrice) {
+    bWins.push(
+      `入门月付门槛更低：${formatYuan(bPrimaryPrice)} vs ${formatYuan(aPrimaryPrice)}（低 ${formatYuan(aPrimaryPrice - bPrimaryPrice)}）`,
+    );
+  }
+}
+
+if (aPrimaryPerGb !== null && bPrimaryPerGb !== null) {
+  if (aPrimaryPerGb < bPrimaryPerGb) {
+    aWins.push(
+      `主推月付流量单价更省：${aPrimaryPerGb.toFixed(4)} 元/GB vs ${bPrimaryPerGb.toFixed(4)} 元/GB`,
+    );
+  } else if (bPrimaryPerGb < aPrimaryPerGb) {
+    bWins.push(
+      `主推月付流量单价更省：${bPrimaryPerGb.toFixed(4)} 元/GB vs ${aPrimaryPerGb.toFixed(4)} 元/GB`,
+    );
+  }
+}
+
+if (aLowestPerGb !== null && bLowestPerGb !== null) {
+  if (aLowestPerGb < bLowestPerGb) {
+    aWins.push(
+      `全档最低单价占优：${aLowestPerGb.toFixed(4)} 元/GB vs ${bLowestPerGb.toFixed(4)} 元/GB`,
+    );
+  } else if (bLowestPerGb < aLowestPerGb) {
+    bWins.push(
+      `全档最低单价占优：${bLowestPerGb.toFixed(4)} 元/GB vs ${aLowestPerGb.toFixed(4)} 元/GB`,
+    );
+  }
+}
+
+if (
+  metricA.lowest_monthly_equiv !== null &&
+  metricB.lowest_monthly_equiv !== null
+) {
+  if (metricA.lowest_monthly_equiv < metricB.lowest_monthly_equiv) {
+    aWins.push(
+      `最低月均折合更便宜：${metricA.lowest_monthly_equiv.toFixed(2)} 元/月 vs ${metricB.lowest_monthly_equiv.toFixed(2)} 元/月`,
+    );
+  } else if (metricB.lowest_monthly_equiv < metricA.lowest_monthly_equiv) {
+    bWins.push(
+      `最低月均折合更便宜：${metricB.lowest_monthly_equiv.toFixed(2)} 元/月 vs ${metricA.lowest_monthly_equiv.toFixed(2)} 元/月`,
+    );
+  }
+}
+
+if (metricA.spec_score.total > metricB.spec_score.total) {
+  aWins.push(
+    `参数指数更高：${metricA.spec_score.total} 分 vs ${metricB.spec_score.total} 分`,
+  );
+} else if (metricB.spec_score.total > metricA.spec_score.total) {
+  bWins.push(
+    `参数指数更高：${metricB.spec_score.total} 分 vs ${metricA.spec_score.total} 分`,
+  );
+}
+
+if (metricA.operating_years !== null && metricB.operating_years !== null) {
+  if (metricA.operating_years > metricB.operating_years) {
+    aWins.push(
+      `持续运营更久：${metricA.operating_years} 年（${aYear} 年上线）vs ${metricB.operating_years} 年（${bYear} 年上线）`,
+    );
+  } else if (metricB.operating_years > metricA.operating_years) {
+    bWins.push(
+      `持续运营更久：${metricB.operating_years} 年（${bYear} 年上线）vs ${metricA.operating_years} 年（${aYear} 年上线）`,
+    );
+  }
+}
+
+if (metricA.has_non_expiring_plan && !metricB.has_non_expiring_plan) {
+  const p = metricA.plans.find((x) => x.data_period === 'non_expiring');
+  aWins.push(
+    `额外支持一次性不限时流量包（${p ? `${p.price}元/${p.data_gb}GB起` : '有'}）`,
+  );
+} else if (metricB.has_non_expiring_plan && !metricA.has_non_expiring_plan) {
+  const p = metricB.plans.find((x) => x.data_period === 'non_expiring');
+  bWins.push(
+    `额外支持一次性不限时流量包（${p ? `${p.price}元/${p.data_gb}GB起` : '有'}）`,
+  );
+}
+
+// User-type conclusions
+const budgetWinner =
+  aPrimaryPrice !== null && bPrimaryPrice !== null
+    ? aPrimaryPrice <= bPrimaryPrice
+      ? a
+      : b
+    : a;
+const unitWinner =
+  aPrimaryPerGb !== null && bPrimaryPerGb !== null
+    ? aPrimaryPerGb <= bPrimaryPerGb
+      ? a
+      : b
+    : a;
+
+const tocItems: TocItem[] = [
+  { id: 'pair-summary', text: '1. 数据差异摘要', depth: 2 },
+  { id: 'pair-table', text: '2. 并排参数对比表', depth: 2 },
+  { id: 'pair-winners', text: '3. 各自胜出项（含数字）', depth: 2 },
+  { id: 'pair-verdict', text: '4. 按用户类型选择结论', depth: 2 },
+  { id: 'pair-faq', text: '5. 对比 FAQ 与直达入口', depth: 2 },
+];
+
+const pairFaqs = [
+  {
+    q: `${a.name} 和 ${b.name} 的月付起步价与单价差多少？`,
+    a: `入门月付方面，${a.name} 为 ${formatYuan(aPrimaryPrice)}，${b.name} 为 ${formatYuan(bPrimaryPrice)}${priceDiff !== null ? `，两者相差 ${formatYuan(priceDiff)}` : ''}；主推月付单价方面，${a.name} 为 ${formatPerGb(aPrimaryPerGb)}，${b.name} 为 ${formatPerGb(bPrimaryPerGb)}。`,
+  },
+  {
+    q: `${a.name} 和 ${b.name} 哪家支持不限时流量包？`,
+    a: `${nonExpiringDiffText}。`,
+  },
+  {
+    q: `${a.name} 与 ${b.name} 的实际速度谁更快？`,
+    a: `本站未对两家进行主观节点测速跑分，仅依据公开套餐、线路架构、协议与运营年份进行参数对比，建议按最低月付先试用一周。`,
+  },
+];
+
+const jsonLdSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDescription,
+    dateModified: site.data_updated_at,
+    datePublished: site.data_updated_at,
+    author: {
+      '@type': 'Organization',
+      name: site.site_name,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: pairFaqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.a,
+      },
+    })),
+  },
+];
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '对比中心', href: '/compare/' },
+  { name: `${a.name} vs ${b.name}` },
+];
+
+const otherPairs = comparisonPairs.filter((p) => p.slug !== pair.slug).slice(0, 6);
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath={`/compare/${pair.slug}/`}
+  ogType="article"
+  breadcrumbs={breadcrumbs}
+  tocItems={tocItems}
+  jsonLdSchemas={jsonLdSchemas}
+>
+  <section class={variant.sectionSurfaceClass}>
+    <div class="mb-2 flex flex-wrap items-center gap-2 text-xs">
+      <span class="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-semibold text-[var(--accent-primary)]">
+        {site.default_year} 一对一参数对比
+      </span>
+      <span class="text-[var(--text-muted)]">数据基准：{site.data_updated_at}</span>
+    </div>
+    <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+      {pageTitle}
+    </h1>
+    <p class="mt-2 text-sm text-[var(--text-secondary)]">
+      配对依据：{pair.match_reasons.join('、')}（相似度指数 {pair.similarity_score}）。以下全部差异均由构建期计算引擎实时算出。
+    </p>
+  </section>
+
+  <!-- 1. 差异摘要 -->
+  <section id="pair-summary" class={variant.sectionSurfaceClass}>
+    <h2 class="text-xl font-bold text-[var(--text-primary)]">一、数据差异摘要</h2>
+    <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5 text-xs">
+      <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+        <span class="text-[var(--text-muted)]">入门月付价差</span>
+        <p class="mt-1 text-base font-bold text-[var(--text-primary)]">
+          {priceDiff !== null ? formatYuan(priceDiff) : '未公开'}
+        </p>
+        <p class="text-[var(--text-secondary)]">
+          {formatYuan(aPrimaryPrice)} vs {formatYuan(bPrimaryPrice)}
+        </p>
+      </div>
+
+      <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+        <span class="text-[var(--text-muted)]">主推每 GB 单价差</span>
+        <p class="mt-1 text-base font-bold text-[var(--text-primary)]">
+          {primaryPerGbDiff !== null ? `${primaryPerGbDiff.toFixed(4)} 元/GB` : '未公开'}
+        </p>
+        <p class="text-[var(--text-secondary)]">
+          最低单价差 {lowestPerGbDiff !== null ? `${lowestPerGbDiff.toFixed(4)} 元/GB` : '未公开'}
+        </p>
+      </div>
+
+      <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+        <span class="text-[var(--text-muted)]">协议支持差异</span>
+        <p class="mt-1 text-sm font-bold text-[var(--text-primary)]">
+          {protocolsEqual ? '完全一致' : '存在差异'}
+        </p>
+        <p class="text-[var(--text-secondary)]">{protocolDiffText}</p>
+      </div>
+
+      <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+        <span class="text-[var(--text-muted)]">成立年份差</span>
+        <p class="mt-1 text-base font-bold text-[var(--text-primary)]">
+          {yearDiff !== null ? `${yearDiff} 年` : '未公开'}
+        </p>
+        <p class="text-[var(--text-secondary)]">
+          {aYear ?? '未公开'} 年 vs {bYear ?? '未公开'} 年
+        </p>
+      </div>
+
+      <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+        <span class="text-[var(--text-muted)]">不限时流量包</span>
+        <p class="mt-1 text-sm font-bold text-[var(--text-primary)]">
+          {metricA.has_non_expiring_plan ? '有' : '无'} vs {metricB.has_non_expiring_plan ? '有' : '无'}
+        </p>
+        <p class="text-[var(--text-secondary)]">{nonExpiringDiffText}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 并排对比表 -->
+  <section id="pair-table" class={variant.sectionSurfaceClass}>
+    <h2 class="text-xl font-bold text-[var(--text-primary)]">二、并排参数对比表</h2>
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full border-collapse text-xs sm:text-sm">
+        <thead>
+          <tr class={variant.tableHeaderClass}>
+            <th class="w-44 border-b border-[var(--border-subtle)] px-3 py-2.5">对比项目</th>
+            <th class="border-b border-[var(--border-subtle)] px-3 py-2.5">
+              <a href={`/reviews/${a.slug}/`} class="text-[var(--accent-primary)] hover:underline">{a.name}</a>
+            </th>
+            <th class="border-b border-[var(--border-subtle)] px-3 py-2.5">
+              <a href={`/reviews/${b.slug}/`} class="text-[var(--accent-primary)] hover:underline">{b.name}</a>
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--border-subtle)]">
+          <tr>
+            <th class="bg-[var(--bg-subtle)] px-3 py-2.5 text-left font-medium text-[var(--text-secondary)]">是否主推 / 站内排名</th>
+            <td class="px-3 py-2.5">{a.featured ? `主推 #${a.featured_order}` : `收录 #${a.rank}`}</td>
+            <td class="px-3 py-2.5">{b.featured ? `主推 #${b.featured_order}` : `收录 #${b.rank}`}</td>
+          </tr>
+          <tr>
+            <th class="bg-[var(--bg-subtle)] px-3 py-2.5 text-left font-medium text-[var(--text-secondary)]">参数指数（0-100）</th>
+            <td class="px-3 py-2.5 font-bold text-[var(--text-primary)]">{metricA.spec_score.total} 分</td>
+            <td class="px-3 py-2.5 font-bold text-[var(--text-primary)]">{metricB.spec_score.total} 分</td>
+          </tr>
+          <tr>
+            <th class="bg-[var(--bg-subtle)] px-3 py-2.5 text-left font-medium text-[var(--text-secondary)]">风险等级与扣分</th>
+            <td class="px-3 py-2.5">{metricA.risk.tier_label}（-{metricA.risk.deduction_points}）</td>
+            <td class="px-3 py-2.5">{metricB.risk.tier_label}（-{metricB.risk.deduction_points}）</td>
+          </tr>
+          <tr>
+            <th class="bg-[var(--bg-subtle)] px-3 py-2.5 text-left font-medium text-[var(--text-secondary)]">线路与协议</th>
+            <td class="px-3 py-2.5">{a.line_type_raw} · {a.protocols_raw}</td>
+            <td class="px-3 py-2.5">{b.line_type_raw} · {b.protocols_raw}</td>
+          </tr>
+          <tr>
+            <th class="bg-[var(--bg-subtle)] px-3 py-2.5 text-left font-medium text-[var(--text-secondary)]">成立年份（运营年限）</th>
+            <td class="px-3 py-2.5">{a.launched_year ?? '未公开'}（{metricA.operating_years ?? '未知'} 年）</td>
+            <td class="px-3 py-2.5">{b.launched_year ?? '未公开'}（{metricB.operating_years ?? '未知'} 年）</td>
+          </tr>
+          <tr>
+            <th class="bg-[var(--bg-subtle)] px-3 py-2.5 text-left font-medium text-[var(--text-secondary)]">主推月付档</th>
+            <td class="px-3 py-2.5">
+              {metricA.primary_monthly_plan
+                ? `${metricA.primary_monthly_plan.price}元 / ${metricA.primary_monthly_plan.data_gb}GB（${metricA.primary_monthly_plan.per_gb.toFixed(4)}元/GB）`
+                : '未公开'}
+            </td>
+            <td class="px-3 py-2.5">
+              {metricB.primary_monthly_plan
+                ? `${metricB.primary_monthly_plan.price}元 / ${metricB.primary_monthly_plan.data_gb}GB（${metricB.primary_monthly_plan.per_gb.toFixed(4)}元/GB）`
+                : '未公开'}
+            </td>
+          </tr>
+          <tr>
+            <th class="bg-[var(--bg-subtle)] px-3 py-2.5 text-left font-medium text-[var(--text-secondary)]">最低折合月均价</th>
+            <td class="px-3 py-2.5">
+              {metricA.lowest_monthly_equiv !== null
+                ? `${metricA.lowest_monthly_equiv.toFixed(2)} 元/月（${metricA.lowest_monthly_equiv_plan?.name}）`
+                : '未公开'}
+            </td>
+            <td class="px-3 py-2.5">
+              {metricB.lowest_monthly_equiv !== null
+                ? `${metricB.lowest_monthly_equiv.toFixed(2)} 元/月（${metricB.lowest_monthly_equiv_plan?.name}）`
+                : '未公开'}
+            </td>
+          </tr>
+          <tr>
+            <th class="bg-[var(--bg-subtle)] px-3 py-2.5 text-left font-medium text-[var(--text-secondary)]">最低每 GB 单价</th>
+            <td class="px-3 py-2.5">{formatPerGb(aLowestPerGb)}</td>
+            <td class="px-3 py-2.5">{formatPerGb(bLowestPerGb)}</td>
+          </tr>
+          <tr>
+            <th class="bg-[var(--bg-subtle)] px-3 py-2.5 text-left font-medium text-[var(--text-secondary)]">一次性不限时流量包</th>
+            <td class="px-3 py-2.5">{metricA.has_non_expiring_plan ? '有（支持不过期备用）' : '无'}</td>
+            <td class="px-3 py-2.5">{metricB.has_non_expiring_plan ? '有（支持不过期备用）' : '无'}</td>
+          </tr>
+          <tr>
+            <th class="bg-[var(--bg-subtle)] px-3 py-2.5 text-left font-medium text-[var(--text-secondary)]">优惠码</th>
+            <td class="px-3 py-2.5 font-mono text-[var(--accent-primary)]">{a.promo_code ?? '暂无公开优惠码'}</td>
+            <td class="px-3 py-2.5 font-mono text-[var(--accent-primary)]">{b.promo_code ?? '暂无公开优惠码'}</td>
+          </tr>
+          <tr>
+            <th class="bg-[var(--bg-subtle)] px-3 py-2.5 text-left font-medium text-[var(--text-secondary)]">设备并发与售后规则</th>
+            <td class="px-3 py-2.5 text-[var(--text-secondary)]">以官网实时条款为准（支持月付体验）</td>
+            <td class="px-3 py-2.5 text-[var(--text-secondary)]">以官网实时条款为准（支持月付体验）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. 各自胜出项（带数字） -->
+  <section id="pair-winners" class={variant.sectionSurfaceClass}>
+    <h2 class="text-xl font-bold text-[var(--text-primary)]">三、各自胜出项（量化指标对照）</h2>
+    <div class="mt-3 grid gap-4 md:grid-cols-2 text-xs">
+      <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+        <h3 class="text-base font-bold text-[var(--text-primary)]">{a.name} 的占优项</h3>
+        {aWins.length > 0 ? (
+          <ul class="mt-2 list-disc space-y-1.5 pl-4 text-[var(--text-secondary)]">
+            {aWins.map((w) => <li>{w}</li>)}
+          </ul>
+        ) : (
+          <p class="mt-2 text-[var(--text-muted)]">
+            在纯数值维度与 {b.name} 接近或略低于对手，可结合自身协议偏好及套餐配额选择。
+          </p>
+        )}
+      </div>
+
+      <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+        <h3 class="text-base font-bold text-[var(--text-primary)]">{b.name} 的占优项</h3>
+        {bWins.length > 0 ? (
+          <ul class="mt-2 list-disc space-y-1.5 pl-4 text-[var(--text-secondary)]">
+            {bWins.map((w) => <li>{w}</li>)}
+          </ul>
+        ) : (
+          <p class="mt-2 text-[var(--text-muted)]">
+            在纯数值维度与 {a.name} 接近或略低于对手，可结合自身协议偏好及套餐配额选择。
+          </p>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 按用户类型给结论 -->
+  <section id="pair-verdict" class={variant.sectionSurfaceClass}>
+    <h2 class="text-xl font-bold text-[var(--text-primary)]">四、按用户类型给结论</h2>
+    <div class="mt-3 grid gap-3 sm:grid-cols-2 text-xs text-[var(--text-secondary)]">
+      <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+        <strong class="text-sm text-[var(--text-primary)]">1. 首月试错预算敏感型</strong>
+        <p class="mt-1.5">
+          优先选 <strong>{budgetWinner.name}</strong>：入门月付仅需 {formatYuan(budgetWinner.id === a.id ? aPrimaryPrice : bPrimaryPrice)}，初次体验资金压力更小。
+        </p>
+      </div>
+
+      <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+        <strong class="text-sm text-[var(--text-primary)]">2. 看重月付流量单价型</strong>
+        <p class="mt-1.5">
+          优先选 <strong>{unitWinner.name}</strong>：主推月付单价为 {formatPerGb(unitWinner.id === a.id ? aPrimaryPerGb : bPrimaryPerGb)}，单位流量支出更低。
+        </p>
+      </div>
+
+      <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+        <strong class="text-sm text-[var(--text-primary)]">3. 需要不限时流量包备用</strong>
+        <p class="mt-1.5">
+          {nonExpiringDiffText}；若仅作偶尔应急或跨月使用，优先看是否提供一次性不过期档位。
+        </p>
+      </div>
+
+      <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+        <strong class="text-sm text-[var(--text-primary)]">4. 稳妥购入流程建议</strong>
+        <p class="mt-1.5">
+          由于双方设备数、退款政策与测速均未在公开清单披露，建议选定一家先付 1 个月周期，覆盖本地晚高峰实测一周后再决定是否续费或年付。
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-5 grid gap-3 sm:grid-cols-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+        <div>
+          <p class="text-sm font-bold text-[var(--text-primary)]">{a.name}</p>
+          <a href={`/reviews/${a.slug}/`} class="text-xs text-[var(--accent-primary)] hover:underline">
+            阅读 {a.name} 完整评测 →
+          </a>
+        </div>
+        <AffiliateLink brand={a} variant="primary" />
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+        <div>
+          <p class="text-sm font-bold text-[var(--text-primary)]">{b.name}</p>
+          <a href={`/reviews/${b.slug}/`} class="text-xs text-[var(--accent-primary)] hover:underline">
+            阅读 {b.name} 完整评测 →
+          </a>
+        </div>
+        <AffiliateLink brand={b} variant="primary" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. FAQ + 其他对比 + 转化与披露 -->
+  <section id="pair-faq" class="space-y-5">
+    <div class={variant.sectionSurfaceClass}>
+      <h2 class="text-xl font-bold text-[var(--text-primary)]">五、对比常见问题与其他组别</h2>
+      <div class="mt-4 space-y-2.5">
+        {pairFaqs.map((faq) => (
+          <details class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+            <summary class="cursor-pointer text-sm font-medium text-[var(--text-primary)]">
+              {faq.q}
+            </summary>
+            <p class="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+              {faq.a}
+            </p>
+          </details>
+        ))}
+      </div>
+
+      <div class="mt-5 border-t border-[var(--border-subtle)] pt-4 text-xs">
+        <span class="text-[var(--text-muted)]">更多一对一对比：</span>
+        <div class="mt-2 flex flex-wrap gap-2">
+          {otherPairs.map((op) => (
+            <a
+              href={`/compare/${op.slug}/`}
+              class="rounded border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-1 text-[var(--text-primary)] hover:border-[var(--accent-border)] hover:text-[var(--accent-primary)]"
+            >
+              {op.brand_a_name} vs {op.brand_b_name}
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <ConversionBox currentBrandId={a.id} />
+    <DisclosureNotice />
+  </section>
+</BaseLayout>

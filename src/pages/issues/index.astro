@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DisclosureNotice from '../../components/DisclosureNotice.astro';
+import ConversionBox from '../../components/ConversionBox.astro';
+import { issues, site } from '../../lib/catalog.ts';
+import { getVariantConfig } from '../../lib/variants.ts';
+
+const variant = getVariantConfig();
+const baseUrl = site.base_url.replace(/\/$/, '');
+
+const pageTitle = `机场常见故障排障中心 ${site.default_year}：订阅、协议与分流排查`;
+const pageDescription = `${site.default_year} 年代理连接常见故障排查手册：按账号、订阅、节点、本机、本地网络与服务商 6 层快速定位问题。`;
+
+const jsonLdSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: pageTitle,
+    description: pageDescription,
+    url: `${baseUrl}/issues/`,
+    dateModified: site.data_updated_at,
+  },
+];
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '排障中心' },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/issues/"
+  breadcrumbs={breadcrumbs}
+  jsonLdSchemas={jsonLdSchemas}
+>
+  <section class={variant.sectionSurfaceClass}>
+    <div class="mb-2 flex flex-wrap items-center gap-2 text-xs">
+      <span class="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-semibold text-[var(--accent-primary)]">
+        {site.default_year} 排障索引（{issues.length} 篇）
+      </span>
+      <span class="text-[var(--text-muted)]">更新日期：{site.data_updated_at}</span>
+    </div>
+    <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+      {pageTitle}
+    </h1>
+    <p class="mt-2 text-sm text-[var(--text-secondary)]">
+      覆盖订阅更新超时、VLESS 节点不可见、系统时间校验失败与 TUN 模式 DNS 异常处理方案。
+    </p>
+  </section>
+
+  <section class="grid gap-4 md:grid-cols-2">
+    {issues.map((issue) => (
+      <a
+        href={`/issues/${issue.slug}/`}
+        class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 hover:border-[var(--accent-border)]"
+      >
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-medium text-[var(--accent-primary)]">
+            {issue.category}
+          </span>
+          <span class="text-[var(--text-muted)]">{issue.updated_at}</span>
+        </div>
+        <h2 class="mt-2 text-base font-bold text-[var(--text-primary)]">{issue.title}</h2>
+        <p class="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">{issue.summary}</p>
+      </a>
+    ))}
+  </section>
+
+  <ConversionBox />
+  <DisclosureNotice />
+</BaseLayout>

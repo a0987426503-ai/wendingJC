@@ -1,0 +1,209 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import type { TocItem } from '../../layouts/BaseLayout.astro';
+import DisclosureNotice from '../../components/DisclosureNotice.astro';
+import ConversionBox from '../../components/ConversionBox.astro';
+import { clients, site } from '../../lib/catalog.ts';
+import { buildClientGuideModel } from '../../lib/guideContent.ts';
+import { getVariantConfig } from '../../lib/variants.ts';
+import type { ClientGuideItem } from '../../types/seo.ts';
+
+export function getStaticPaths() {
+  return clients.map((client) => ({
+    params: { slug: client.slug },
+    props: { client },
+  }));
+}
+
+interface Props {
+  client: ClientGuideItem;
+}
+
+const { client } = Astro.props;
+const model = buildClientGuideModel(client);
+const variant = getVariantConfig();
+const baseUrl = site.base_url.replace(/\/$/, '');
+
+const tocItems: TocItem[] = [
+  { id: 'client-conclusion', text: '1. 简短结论与平台兼容', depth: 2 },
+  { id: 'client-steps', text: '2. 导入步骤与分层排查', depth: 2 },
+  { id: 'client-protocols', text: '3. 协议适配与选型要点', depth: 2 },
+  { id: 'client-faq', text: '4. 常见坑、FAQ 与参考来源', depth: 2 },
+];
+
+const jsonLdSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: model.title,
+    description: model.description,
+    datePublished: model.updatedAt,
+    dateModified: model.updatedAt,
+    author: {
+      '@type': 'Organization',
+      name: site.site_name,
+    },
+    mainEntityOfPage: `${baseUrl}/clients/${client.slug}/`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: model.title,
+    description: model.description,
+    step: model.steps.map((s, idx) => ({
+      '@type': 'HowToStep',
+      position: idx + 1,
+      name: s.title,
+      text: s.detail,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: model.faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.a,
+      },
+    })),
+  },
+];
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '客户端指南', href: '/clients/' },
+  { name: client.name },
+];
+---
+
+<BaseLayout
+  title={model.title}
+  description={model.description}
+  canonicalPath={`/clients/${client.slug}/`}
+  ogType="article"
+  breadcrumbs={breadcrumbs}
+  tocItems={tocItems}
+  jsonLdSchemas={jsonLdSchemas}
+>
+  <article class="space-y-6">
+    <section class={variant.sectionSurfaceClass}>
+      <div class="mb-2 flex flex-wrap items-center gap-2 text-xs">
+        <span class="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-semibold text-[var(--accent-primary)]">
+          客户端配置指南
+        </span>
+        <span class="text-[var(--text-muted)]">更新日期：{client.updated_at}</span>
+      </div>
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        {model.title}
+      </h1>
+      <p class="mt-2 text-xs text-[var(--text-secondary)]">
+        支持系统：{client.platforms.join(' / ')} · 支持协议：{client.supported_protocols.join('、')}
+      </p>
+      <div class="mt-3 flex flex-wrap gap-1.5 text-[11px]">
+        {client.target_keywords.map((kw) => (
+          <span class="rounded bg-[var(--bg-subtle)] px-2 py-0.5 text-[var(--text-secondary)]">
+            {kw}
+          </span>
+        ))}
+      </div>
+    </section>
+
+    <!-- 1. 简短结论 -->
+    <section id="client-conclusion" class={variant.sectionSurfaceClass}>
+      <h2 class="text-xl font-bold text-[var(--text-primary)]">一、简短结论</h2>
+      <p class="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+        {model.shortConclusion}
+      </p>
+    </section>
+
+    <!-- 2. 步骤与 6 层排查 -->
+    <section id="client-steps" class={variant.sectionSurfaceClass}>
+      <h2 class="text-xl font-bold text-[var(--text-primary)]">二、配置步骤与分层排查表</h2>
+      <ol class="mt-3 space-y-2.5">
+        {model.steps.map((s) => (
+          <li class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+            <h3 class="text-sm font-bold text-[var(--text-primary)]">{s.title}</h3>
+            <p class="mt-1 text-xs text-[var(--text-secondary)]">{s.detail}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full border-collapse text-xs">
+          <thead>
+            <tr class={variant.tableHeaderClass}>
+              <th class="border-b border-[var(--border-subtle)] px-3 py-2">排查层级</th>
+              <th class="border-b border-[var(--border-subtle)] px-3 py-2">检查要点</th>
+              <th class="border-b border-[var(--border-subtle)] px-3 py-2">处理动作</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border-subtle)] text-[var(--text-secondary)]">
+            {model.troubleshootingLayers.map((row) => (
+              <tr>
+                <td class="px-3 py-2 font-semibold text-[var(--text-primary)]">{row.layer}</td>
+                <td class="px-3 py-2">{row.checkItem}</td>
+                <td class="px-3 py-2">{row.action}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. 协议适配与选型要点（纯技术口径，不含具体品牌与套餐报价） -->
+    <section id="client-protocols" class={variant.sectionSurfaceClass}>
+      <h2 class="text-xl font-bold text-[var(--text-primary)]">三、协议适配与选型要点</h2>
+      <div class="mt-3 grid gap-3 sm:grid-cols-2 text-xs text-[var(--text-secondary)]">
+        <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+          <strong class="text-sm text-[var(--text-primary)]">核心协议矩阵</strong>
+          <p class="mt-1.5">
+            {client.name} 可识别 {client.supported_protocols.join('、')} 等协议。选型时请优先核对服务商的公开协议字段与客户端版本要求，防止因核心不匹配导致节点无法解析。
+          </p>
+        </div>
+        <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+          <strong class="text-sm text-[var(--text-primary)]">跨页参数检索入口</strong>
+          <p class="mt-1.5">
+            若需按协议、专线类型、月付门槛或风险梯队对比具体服务商，请直接查看下方导流卡片或进入{' '}
+            <a href="/providers/" class="font-medium text-[var(--accent-primary)] hover:underline">全部品牌索引库</a> 与{' '}
+            <a href="/ranking/" class="font-medium text-[var(--accent-primary)] hover:underline">6 维度排行榜</a>。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 常见坑、FAQ 与参考来源 -->
+    <section id="client-faq" class={variant.sectionSurfaceClass}>
+      <h2 class="text-xl font-bold text-[var(--text-primary)]">四、常见坑、FAQ 与参考来源</h2>
+      <ul class="mt-3 list-disc space-y-1.5 pl-5 text-xs text-[var(--text-secondary)]">
+        {model.pitfalls.map((p) => <li>{p}</li>)}
+      </ul>
+
+      <div class="mt-4 space-y-2.5">
+        {model.faqs.map((faq) => (
+          <details class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+            <summary class="cursor-pointer text-sm font-medium text-[var(--text-primary)]">
+              {faq.q}
+            </summary>
+            <p class="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">{faq.a}</p>
+          </details>
+        ))}
+      </div>
+
+      <div class="mt-4 border-t border-[var(--border-subtle)] pt-3 text-xs">
+        <span class="text-[var(--text-muted)]">参考来源：</span>
+        <div class="mt-2 flex flex-wrap gap-2">
+          {model.references.map((ref) => (
+            <a href={ref.href} class="rounded border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-1 text-[var(--accent-primary)]">
+              {ref.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <ConversionBox relatedTopicSlugs={model.relatedTopicSlugs} />
+    <DisclosureNotice />
+  </article>
+</BaseLayout>

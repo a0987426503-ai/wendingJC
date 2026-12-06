@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DisclosureNotice from '../../components/DisclosureNotice.astro';
+import ConversionBox from '../../components/ConversionBox.astro';
+import { site, siteStats, topics } from '../../lib/catalog.ts';
+import { buildTopicEvaluation } from '../../lib/topics.ts';
+import { getVariantConfig } from '../../lib/variants.ts';
+
+const variant = getVariantConfig();
+const baseUrl = site.base_url.replace(/\/$/, '');
+
+const pageTitle = `选型专题合集 ${site.default_year}：8 大场景机场与套餐筛选指南`;
+const pageDescription = `${site.default_year} 年 8 大高频场景专题：20元以内便宜月付、120元以内年付、不限时按量流量包、IEPL/IPLC专线、300GB+大流量、Trojan 协议、老牌稳定与备用搭配。`;
+
+const topicCards = topics.map((t) => buildTopicEvaluation(t.slug));
+
+const jsonLdSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: pageTitle,
+    description: pageDescription,
+    url: `${baseUrl}/recommend/`,
+    dateModified: site.data_updated_at,
+  },
+];
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '选型专题' },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/recommend/"
+  breadcrumbs={breadcrumbs}
+  jsonLdSchemas={jsonLdSchemas}
+>
+  <section class={variant.sectionSurfaceClass}>
+    <div class="mb-2 flex flex-wrap items-center gap-2 text-xs">
+      <span class="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-semibold text-[var(--accent-primary)]">
+        {site.default_year} 场景专题导航
+      </span>
+      <span class="text-[var(--text-muted)]">数据基准：{site.data_updated_at}</span>
+    </div>
+    <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+      {pageTitle}
+    </h1>
+    <p class="mt-2.5 text-sm text-[var(--text-secondary)]">
+      所有专题均基于当前 {siteStats.total_brands} 家品牌与 {siteStats.total_plans} 个公开套餐在构建期动态筛选生成，支持按预算、计费周期、专线规格、协议及运营年限快速直达。
+    </p>
+  </section>
+
+  <section class={variant.gridCardsClass}>
+    {topicCards.map((cfg) => (
+      <a
+        href={`/recommend/${cfg.topic.slug}/`}
+        class="flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-colors hover:border-[var(--accent-border)]"
+      >
+        <div>
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-semibold text-[var(--accent-primary)]">
+              命中 {cfg.matches.length} 家
+            </span>
+            <span class="font-mono text-[var(--text-muted)]">/{cfg.topic.slug}/</span>
+          </div>
+          <h2 class="mt-2.5 text-base font-bold text-[var(--text-primary)]">
+            {cfg.topic.title}
+          </h2>
+          <p class="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+            {cfg.topic.summary}
+          </p>
+        </div>
+
+        <div class="mt-4 border-t border-[var(--border-subtle)] pt-3 text-[11px] text-[var(--text-muted)]">
+          筛选条件：{cfg.filterLabel}
+        </div>
+      </a>
+    ))}
+  </section>
+
+  <ConversionBox />
+  <DisclosureNotice />
+</BaseLayout>

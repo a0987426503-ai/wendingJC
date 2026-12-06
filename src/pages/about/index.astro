@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DisclosureNotice from '../../components/DisclosureNotice.astro';
+import ConversionBox from '../../components/ConversionBox.astro';
+import { site, siteStats } from '../../lib/catalog.ts';
+import { getVariantConfig } from '../../lib/variants.ts';
+
+const variant = getVariantConfig();
+const baseUrl = site.base_url.replace(/\/$/, '');
+
+const pageTitle = `关于我们与收录标准 - ${site.site_name}`;
+const pageDescription = `了解 ${site.site_name}（${site.default_year} 年基准）的品牌收录标准、单一数据源（SSOT）工程原则以及公开资料核验规范。`;
+
+const jsonLdSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: pageTitle,
+    description: pageDescription,
+    url: `${baseUrl}/about/`,
+    dateModified: site.data_updated_at,
+  },
+];
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '关于我们' },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/about/"
+  breadcrumbs={breadcrumbs}
+  jsonLdSchemas={jsonLdSchemas}
+>
+  <section class={variant.sectionSurfaceClass}>
+    <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+      关于 {site.site_name}（{site.default_year}）
+    </h1>
+    <div class="mt-4 space-y-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+      <p>
+        {site.site_name} 是一个面向跨境网络代理服务的纯静态参数索引与客观对比站。当前版本基于 {site.data_updated_at} 建档数据，共收录 {siteStats.total_brands} 家服务商与 {siteStats.total_plans} 个公开套餐。
+      </p>
+      <h2 class="pt-2 text-lg font-bold text-[var(--text-primary)]">我们的三项基本原则</h2>
+      <ul class="list-disc space-y-1.5 pl-5">
+        <li><strong>单一数据源（SSOT）：</strong>全站任何统计数字、价格中位数、排行榜与风险分级均由构建期脚本实时计算，不手工写死。</li>
+        <li><strong>诚实标注空白：</strong>凡公开数据源未提供节点数、设备限制、客户端支持、退款政策与实测结果，一律标注为“未公开”或“未检测”，绝不编造。</li>
+        <li><strong>透明直达链接：</strong>所有官网跳转按钮均保留原始 URL、Hash 参数与优惠码大小写，不经过站内 302 重定向。</li>
+      </ul>
+    </div>
+  </section>
+
+  <DisclosureNotice />
+  <ConversionBox />
+</BaseLayout>

@@ -1,0 +1,235 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import DisclosureNotice from '../../components/DisclosureNotice.astro';
+import ConversionBox from '../../components/ConversionBox.astro';
+import {
+  metricsByBrandId,
+  rankingBoards,
+  site,
+  siteStats,
+} from '../../lib/catalog.ts';
+import { getVariantConfig } from '../../lib/variants.ts';
+
+const variant = getVariantConfig();
+const baseUrl = site.base_url.replace(/\/$/, '');
+
+const pageTitle = `${site.default_year} 协议与专线参数矩阵榜：6 维度实证索引`;
+const pageDescription = `面向技术参数对比的 ${site.default_year} 实证索引矩阵：覆盖参数指数、月均折合、每 GB 成本、试错门槛、上线年限与大流量单价，剔除主观测速跑分。`;
+
+const jsonLdSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: pageTitle,
+    description: pageDescription,
+    url: `${baseUrl}/ranking/`,
+    dateModified: site.data_updated_at,
+  },
+];
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '参数矩阵榜' },
+];
+
+const tierBadgeClass = {
+  low: 'bg-[var(--tier-low-bg)] text-[var(--tier-low-text)]',
+  medium: 'bg-[var(--tier-medium-bg)] text-[var(--tier-medium-text)]',
+  high: 'bg-[var(--tier-high-bg)] text-[var(--tier-high-text)]',
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/ranking/"
+  breadcrumbs={breadcrumbs}
+  jsonLdSchemas={jsonLdSchemas}
+>
+  <!-- 顶部紧凑极客技术索引头（单列全宽，无右侧 TOC） -->
+  <section class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <span class="font-mono font-semibold text-[var(--accent-primary)]">
+        BENCHMARK_MATRIX // {site.default_year} · {siteStats.total_brands} NODES
+      </span>
+      <span class="font-mono text-[var(--text-muted)]">
+        BUILD_DATE: {site.data_updated_at}
+      </span>
+    </div>
+    <h1 class="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+      {pageTitle}
+    </h1>
+    <p class="mt-2 text-sm text-[var(--text-secondary)]">
+      仅基于公开协议栈（VLESS/Trojan）、传输架构（IEPL/IPLC/BGP）与定价配额生成 6 组横向矩阵。含环球梯的维度均以环球梯作为 #1 基准锚点；其余顺位按对应指标实证计算。
+    </p>
+
+    <!-- 顶部横向维度快速跳转 / 切换栏 -->
+    <div
+      id="ranking-dimension-bar"
+      role="tablist"
+      aria-label="榜单维度切换栏"
+      class="mt-4 flex flex-wrap items-center gap-1.5 border-t border-[var(--border-subtle)] pt-3.5 text-xs"
+    >
+      <button
+        type="button"
+        data-board-filter="all"
+        class="js-board-tab cursor-pointer rounded-md bg-[var(--accent-primary)] px-3 py-1.5 font-medium text-white transition-colors"
+      >
+        全部维度 ({rankingBoards.length})
+      </button>
+      {rankingBoards.map((b) => (
+        <button
+          type="button"
+          data-board-filter={b.key}
+          class="js-board-tab cursor-pointer rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent-primary)]"
+        >
+          {b.title} ({b.entries.length})
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <!-- 全宽紧凑数据表格（单列直铺，无右侧 TOC 遮挡） -->
+  <div class="space-y-5">
+    {rankingBoards.map((board, boardIdx) => (
+      <section
+        id={`board-${board.key}`}
+        data-board-panel={board.key}
+        class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+          <div>
+            <h2 class="text-lg font-bold text-[var(--text-primary)]">
+              [{String(boardIdx + 1).padStart(2, '0')}] {board.title}
+            </h2>
+            <p class="mt-0.5 text-xs text-[var(--text-secondary)]">{board.description}</p>
+          </div>
+          <span class="rounded bg-[var(--bg-subtle)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-muted)]">
+            {board.sort_direction === 'asc' ? 'SORT: ASC' : 'SORT: DESC'} · N={board.entries.length}
+          </span>
+        </div>
+
+        <div class="mt-3 overflow-x-auto">
+          <table class="w-full border-collapse text-xs">
+            <thead>
+              <tr class={variant.tableHeaderClass}>
+                <th class="border-b border-[var(--border-subtle)] px-2.5 py-2">顺位</th>
+                <th class="border-b border-[var(--border-subtle)] px-2.5 py-2">服务实体</th>
+                <th class="border-b border-[var(--border-subtle)] px-2.5 py-2">核心技术指标</th>
+                <th class="border-b border-[var(--border-subtle)] px-2.5 py-2">
+                  {board.key === 'operating_years' ? '上线年份' : '对应规格档位'}
+                </th>
+                <th class="border-b border-[var(--border-subtle)] px-2.5 py-2">传输架构 / 协议栈</th>
+                {board.key !== 'spec_index' && (
+                  <th class="border-b border-[var(--border-subtle)] px-2.5 py-2">参数总分</th>
+                )}
+                <th class="border-b border-[var(--border-subtle)] px-2.5 py-2">风控评级</th>
+                <th class="border-b border-[var(--border-subtle)] px-2.5 py-2">原始入口</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border-subtle)]">
+              {board.entries.map((entry) => {
+                const m = metricsByBrandId.get(entry.brand_id)!;
+                return (
+                  <tr class="hover:bg-[var(--bg-page)]">
+                    <td class="px-2.5 py-2 font-mono font-bold text-[var(--text-muted)]">
+                      #{entry.rank}
+                    </td>
+                    <td class="px-2.5 py-2 font-medium text-[var(--text-primary)]">
+                      <a
+                        href={`/reviews/${m.brand.slug}/`}
+                        class="hover:text-[var(--accent-primary)] hover:underline"
+                      >
+                        {entry.brand_name}
+                      </a>
+                      {entry.featured && (
+                        <span class="ml-1.5 rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--accent-primary)]">
+                          主推
+                        </span>
+                      )}
+                    </td>
+                    <td class="px-2.5 py-2 font-mono font-semibold text-[var(--accent-primary)]">
+                      {Number.isInteger(entry.value)
+                        ? entry.value
+                        : entry.value.toFixed(4).replace(/00$/, '')}{' '}
+                      {entry.unit}
+                    </td>
+                    <td class="px-2.5 py-2 text-[var(--text-secondary)]">
+                      {entry.plan_name ?? '—'}
+                    </td>
+                    <td class="px-2.5 py-2 font-mono text-[11px] text-[var(--text-secondary)]">
+                      {m.brand.line_type_raw} / {m.brand.protocols_raw}
+                    </td>
+                    {board.key !== 'spec_index' && (
+                      <td class="px-2.5 py-2 font-mono text-[var(--text-primary)]">
+                        {entry.spec_score}/100
+                      </td>
+                    )}
+                    <td class="px-2.5 py-2">
+                      <span
+                        class={`rounded-full px-2 py-0.5 text-[11px] font-medium ${tierBadgeClass[entry.risk_tier]}`}
+                      >
+                        {m.risk.tier_label}
+                      </span>
+                    </td>
+                    <td class="px-2.5 py-2">
+                      <AffiliateLink brand={m.brand} label="官网" variant="inline" class="text-xs" />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <!-- 底部技术口径说明：为何剔除主观测速跑分 -->
+  <section
+    id="why-no-speed-board"
+    class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-5"
+  >
+    <h2 class="text-base font-bold text-[var(--text-primary)]">
+      技术口径说明：为什么本站不设速度榜？
+    </h2>
+    <p class="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+      跨境链路吞吐受本地运营商（电信/联通/移动）、地域路由跳数、时段并发与加密协议握手策略共同决定，单点测速无法跨省复现。在未建设多点自动化探针前，本站严格将测速列为 <code class="rounded bg-[var(--bg-surface)] px-1 py-0.5">not_tested</code>，仅发布可核验的协议、架构与定价索引。完整打分公式见{' '}
+      <a href="/methodology/" class="font-medium text-[var(--accent-primary)] hover:underline">评分与风控方法论</a>，或进入{' '}
+      <a href="/tier-list/" class="font-medium text-[var(--accent-primary)] hover:underline">风险梯队榜</a>。
+    </p>
+  </section>
+
+  <ConversionBox />
+  <DisclosureNotice />
+</BaseLayout>
+
+<script>
+  const tabButtons = Array.from(document.querySelectorAll('.js-board-tab'));
+  const panels = Array.from(document.querySelectorAll('[data-board-panel]'));
+
+  function setActiveDimension(key: string) {
+    for (const btn of tabButtons) {
+      if (!(btn instanceof HTMLElement)) continue;
+      const isSelected = btn.dataset.boardFilter === key;
+      btn.className = isSelected
+        ? 'js-board-tab cursor-pointer rounded-md bg-[var(--accent-primary)] px-3 py-1.5 font-medium text-white transition-colors'
+        : 'js-board-tab cursor-pointer rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent-primary)]';
+    }
+
+    for (const panel of panels) {
+      if (!(panel instanceof HTMLElement)) continue;
+      panel.style.display =
+        key === 'all' || panel.dataset.boardPanel === key ? '' : 'none';
+    }
+  }
+
+  for (const btn of tabButtons) {
+    btn.addEventListener('click', () => {
+      if (!(btn instanceof HTMLElement)) return;
+      const key = btn.dataset.boardFilter ?? 'all';
+      setActiveDimension(key);
+    });
+  }
+</script>

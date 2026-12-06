@@ -1,0 +1,109 @@
+---
+import { site } from '../lib/catalog.ts';
+
+export interface BreadcrumbItem {
+  name: string;
+  href?: string;
+}
+
+interface Props {
+  breadcrumbs?: BreadcrumbItem[];
+  schemas?: Record<string, unknown>[];
+  pageUrl?: string;
+}
+
+const { breadcrumbs = [], schemas = [], pageUrl } = Astro.props;
+
+/**
+ * Strips forbidden rating claims when no verified real user reviews exist.
+ */
+function sanitizeSchema(node: unknown): unknown {
+  if (Array.isArray(node)) {
+    return node.map(sanitizeSchema);
+  }
+  if (node && typeof node === 'object') {
+    const input = node as Record<string, unknown>;
+    const cleaned: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(input)) {
+      if (key === 'aggregateRating' || key === 'reviewRating') {
+        continue;
+      }
+      if (key === '@type' && value === 'AggregateRating') {
+        return null;
+      }
+      const sanitizedVal = sanitizeSchema(value);
+      if (sanitizedVal !== null) {
+        cleaned[key] = sanitizedVal;
+      }
+    }
+    return cleaned;
+  }
+  return node;
+}
+
+const baseUrl = site.base_url.replace(/\/$/, '');
+
+const organizationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.site_name,
+  url: `${baseUrl}/`,
+  description: site.site_tagline,
+};
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.site_name,
+  url: `${baseUrl}/`,
+  inLanguage: site.language,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: `${baseUrl}/search/?q={search_term_string}`,
+    },
+    'query-input': 'required name=search_term_string',
+  },
+};
+
+const breadcrumbSchema =
+  breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: item.name,
+          ...(item.href
+            ? {
+                item: item.href.startsWith('http')
+                  ? item.href
+                  : `${baseUrl}${item.href}`,
+              }
+            : pageUrl && idx === breadcrumbs.length - 1
+              ? { item: pageUrl }
+              : {}),
+        })),
+      }
+    : null;
+
+const sanitizedExtras = schemas
+  .map((s) => sanitizeSchema(s))
+  .filter((s): s is Record<string, unknown> => Boolean(s));
+
+const allSchemas = [
+  organizationSchema,
+  websiteSchema,
+  ...(breadcrumbSchema ? [breadcrumbSchema] : []),
+  ...sanitizedExtras,
+];
+---
+
+{allSchemas.map((schemaObj) => (
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify(schemaObj)}
+  />
+))}

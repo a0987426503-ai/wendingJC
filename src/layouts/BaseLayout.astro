@@ -1,0 +1,366 @@
+---
+import '../styles/global.css';
+import JsonLd from '../components/JsonLd.astro';
+import type { BreadcrumbItem } from '../components/JsonLd.astro';
+import { featuredBrands, site, siteStats } from '../lib/catalog.ts';
+
+export interface TocItem {
+  id: string;
+  text: string;
+  depth?: 2 | 3;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  breadcrumbs?: BreadcrumbItem[];
+  tocItems?: TocItem[];
+  jsonLdSchemas?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  breadcrumbs = [],
+  tocItems = [],
+  jsonLdSchemas = [],
+} = Astro.props;
+
+const baseUrl = site.base_url.replace(/\/$/, '');
+const normalizedPath = canonicalPath.startsWith('/')
+  ? canonicalPath
+  : `/${canonicalPath}`;
+const canonicalUrl = `${baseUrl}${normalizedPath}`;
+const fullTitle = title.includes(site.site_name)
+  ? title
+  : `${title} - ${site.site_name}`;
+
+const isHomePage = normalizedPath === '/';
+const showBreadcrumbs = !isHomePage && breadcrumbs.length > 0;
+const currentPath = Astro.url.pathname;
+
+const coreNavLinks = [
+  { label: '首页推荐', href: '/' },
+  { label: '排行榜', href: '/ranking/' },
+  { label: '评测', href: '/providers/' },
+  { label: '对比', href: '/compare/' },
+  { label: '专题', href: '/recommend/' },
+];
+
+const dropdownNavLinks = [
+  { label: '指南', href: '/guides/' },
+  { label: '客户端', href: '/clients/' },
+  { label: '排障', href: '/issues/' },
+  { label: '评分方法', href: '/methodology/' },
+];
+
+const categoryFooterLinks = [
+  { label: '6 维度排行榜', href: '/ranking/' },
+  { label: '3 级风险梯队榜', href: '/tier-list/' },
+  { label: '全部品牌索引库', href: '/providers/' },
+  { label: '全站数据分布统计', href: '/database/' },
+  { label: '一对一对比中心', href: '/compare/' },
+  { label: '选型专题合集', href: '/recommend/' },
+  { label: '客户端与分流指南', href: '/clients/' },
+  { label: '常见故障排查', href: '/issues/' },
+];
+
+const trustFooterLinks = [
+  { label: '评分与风险方法论', href: '/methodology/' },
+  { label: '关于与收录标准', href: '/about/' },
+  { label: '中立与免责声明', href: '/disclaimer/' },
+  { label: '数据更新日志', href: '/changelog/' },
+  { label: 'RSS 订阅 (/feed.xml)', href: '/feed.xml' },
+];
+
+const {
+  layout_variant,
+  accent_theme,
+  header_style,
+  footer_columns_order,
+  nav_dropdown_label,
+} = site.ui_config;
+
+const containerWidthClass =
+  layout_variant === 'editorial' ? 'max-w-6xl' : 'max-w-5xl';
+---
+
+<!doctype html>
+<html
+  lang={site.language}
+  data-accent={accent_theme}
+  data-layout={layout_variant}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${site.site_name} RSS`}
+      href={`${baseUrl}/feed.xml`}
+    />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={site.site_name} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <JsonLd
+      breadcrumbs={showBreadcrumbs ? breadcrumbs : []}
+      schemas={jsonLdSchemas}
+      pageUrl={canonicalUrl}
+    />
+    <slot name="head" />
+  </head>
+
+  <body class="bg-[var(--bg-page)] text-[var(--text-primary)]">
+    <header class="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur">
+      <div
+        class={`mx-auto ${containerWidthClass} px-4 sm:px-6 ${
+          header_style === 'stacked'
+            ? 'flex flex-col gap-3 py-3 md:h-16 md:flex-row md:items-center md:gap-8 md:py-0'
+            : 'flex min-h-16 flex-wrap items-center gap-x-8 gap-y-2 py-2.5 sm:h-16 sm:flex-nowrap sm:py-0'
+        }`}
+      >
+        <a
+          href="/"
+          class="inline-flex shrink-0 items-center gap-2 text-base font-bold tracking-tight text-[var(--text-primary)] leading-none whitespace-nowrap"
+        >
+          <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--accent-primary)] text-xs font-bold text-white">
+            {String(site.default_year).slice(-2)}
+          </span>
+          <span>{site.site_name}</span>
+        </a>
+
+        <nav
+          aria-label="主导航"
+          class="flex flex-1 flex-wrap items-center gap-1 sm:flex-nowrap sm:gap-1.5"
+        >
+          {coreNavLinks.map((item) => {
+            const isActive =
+              item.href === '/'
+                ? currentPath === '/'
+                : currentPath.startsWith(item.href);
+            return (
+              <a
+                href={item.href}
+                class={`inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-sm font-medium leading-none whitespace-nowrap transition-colors ${
+                  isActive
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+
+          <details class="relative">
+            <summary class="inline-flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-sm font-medium leading-none whitespace-nowrap text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] [&::-webkit-details-marker]:hidden">
+              <span>{nav_dropdown_label}</span>
+              <svg
+                aria-hidden="true"
+                class="h-3 w-3 shrink-0 opacity-75"
+                viewBox="0 0 12 12"
+                fill="currentColor"
+              >
+                <path d="M3 4.5L6 8l3-3.5H3z" />
+              </svg>
+            </summary>
+            <div class="absolute left-0 mt-1.5 w-44 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 shadow-lg sm:left-auto sm:right-0">
+              {dropdownNavLinks.map((sub) => (
+                <a
+                  href={sub.href}
+                  class="block rounded-md px-3 py-2 text-sm leading-none text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-primary)]"
+                >
+                  {sub.label}
+                </a>
+              ))}
+            </div>
+          </details>
+
+          <a
+            href="/search/"
+            aria-label="站内搜索"
+            class="ml-auto inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-1.5 text-xs font-medium leading-none whitespace-nowrap text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent-primary)]"
+          >
+            <span>搜索</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class={`mx-auto w-full flex-1 ${containerWidthClass} px-4 py-6 sm:px-6 sm:py-8`}>
+      {showBreadcrumbs && (
+        <nav
+          aria-label="面包屑导航"
+          class="mb-5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)]"
+        >
+          {breadcrumbs.map((crumb, idx) => (
+            <>
+              {idx > 0 && <span aria-hidden="true">/</span>}
+              {crumb.href ? (
+                <a
+                  href={crumb.href}
+                  class="hover:text-[var(--accent-primary)] hover:underline underline-offset-4"
+                >
+                  {crumb.name}
+                </a>
+              ) : (
+                <span class="font-medium text-[var(--text-primary)]">
+                  {crumb.name}
+                </span>
+              )}
+            </>
+          ))}
+        </nav>
+      )}
+
+      {tocItems.length > 0 ? (
+        <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_240px]">
+          <div class="min-w-0 space-y-6">
+            <slot />
+          </div>
+          <aside class="hidden lg:block">
+            <nav
+              aria-label="页内目录"
+              class="sticky top-20 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
+            >
+              <p class="mb-2.5 text-xs font-semibold tracking-wide text-[var(--text-primary)]">
+                本页目录
+              </p>
+              <ul class="space-y-1.5 text-xs">
+                {tocItems.map((item) => (
+                  <li class={item.depth === 3 ? 'pl-3' : ''}>
+                    <a
+                      href={`#${item.id}`}
+                      class="block text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
+                    >
+                      {item.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </aside>
+        </div>
+      ) : (
+        <div class="space-y-6">
+          <slot />
+        </div>
+      )}
+    </main>
+
+    <footer class="mt-12 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <div class={`mx-auto ${containerWidthClass} px-4 py-10 sm:px-6`}>
+        <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="space-y-2">
+            <p class="text-sm font-bold text-[var(--text-primary)]">
+              {site.site_name}
+            </p>
+            <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
+              {site.site_tagline}
+            </p>
+            <p class="text-xs text-[var(--text-muted)]">
+              数据更新日期：{site.data_updated_at}
+            </p>
+          </div>
+
+          {footer_columns_order.map((colKey) => {
+            if (colKey === 'categories') {
+              return (
+                <div>
+                  <h3 class="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                    栏目分类
+                  </h3>
+                  <ul class="space-y-2 text-xs text-[var(--text-secondary)]">
+                    {categoryFooterLinks.map((link) => (
+                      <li>
+                        <a
+                          href={link.href}
+                          class="hover:text-[var(--accent-primary)] hover:underline underline-offset-4"
+                        >
+                          {link.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            }
+
+            if (colKey === 'featured') {
+              return (
+                <div>
+                  <h3 class="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                    主推品牌评测（{featuredBrands.length} 家）
+                  </h3>
+                  <ul class="space-y-2 text-xs text-[var(--text-secondary)]">
+                    {featuredBrands.map((brand) => (
+                      <li>
+                        <a
+                          href={`/reviews/${brand.slug}/`}
+                          class="hover:text-[var(--accent-primary)] hover:underline underline-offset-4"
+                        >
+                          #{brand.featured_order} {brand.name} 评测
+                        </a>
+                      </li>
+                    ))}
+                    <li class="pt-1">
+                      <a
+                        href="/providers/"
+                        class="font-medium text-[var(--accent-primary)] hover:underline underline-offset-4"
+                      >
+                        全部 {siteStats.total_brands} 家品牌评测入口 →
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+              );
+            }
+
+            return (
+              <div>
+                <h3 class="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                  信任与规范
+                </h3>
+                <ul class="space-y-2 text-xs text-[var(--text-secondary)]">
+                  {trustFooterLinks.map((link) => (
+                    <li>
+                      <a
+                        href={link.href}
+                        class="hover:text-[var(--accent-primary)] hover:underline underline-offset-4"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+
+        <div class="mt-8 flex flex-col justify-between gap-3 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center">
+          <p>
+            © {site.default_year} {site.site_name} · {site.disclosure.footer_disclaimer}
+          </p>
+          <p>{site.disclosure.neutrality_statement}</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

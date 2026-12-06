@@ -1,0 +1,31 @@
+---
+import { site } from '../lib/catalog.ts';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<aside
+  aria-label={site.ui_config.disclosure_heading}
+  class={`rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] ${compact ? 'px-4 py-3 text-xs' : 'p-4 text-xs sm:p-5'} text-[var(--text-secondary)]`}
+>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <strong class="font-semibold text-[var(--text-primary)]">
+      {site.ui_config.disclosure_heading}
+    </strong>
+    <span class="rounded bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] text-[var(--text-muted)]">
+      最近更新：{site.data_updated_at}
+    </span>
+  </div>
+  <p class="mt-2 leading-relaxed">
+    {site.disclosure.affiliate_disclosure}
+  </p>
+  {!compact && (
+    <p class="mt-1.5 leading-relaxed text-[var(--text-muted)]">
+      {site.disclosure.methodology_note} {site.disclosure.no_fabrication_policy}
+    </p>
+  )}
+</aside>

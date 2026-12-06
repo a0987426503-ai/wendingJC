@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DisclosureNotice from '../../components/DisclosureNotice.astro';
+import { site } from '../../lib/catalog.ts';
+import { getVariantConfig } from '../../lib/variants.ts';
+
+const variant = getVariantConfig();
+const baseUrl = site.base_url.replace(/\/$/, '');
+
+const pageTitle = `免责声明与推广披露 - ${site.site_name}`;
+const pageDescription = `${site.site_name} ${site.default_year} 年中立性声明、商业推广披露、原始链接使用规范及合规提示。`;
+
+const jsonLdSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: pageTitle,
+    description: pageDescription,
+    url: `${baseUrl}/disclaimer/`,
+    dateModified: site.data_updated_at,
+  },
+];
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '免责声明' },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/disclaimer/"
+  breadcrumbs={breadcrumbs}
+  jsonLdSchemas={jsonLdSchemas}
+>
+  <section class={variant.sectionSurfaceClass}>
+    <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+      免责声明与商业推广披露（{site.default_year}）
+    </h1>
+    <div class="mt-4 space-y-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+      <p>
+        <strong class="text-[var(--text-primary)]">{site.disclosure.footer_disclaimer}：</strong>
+        本站仅负责收集、校验与展示第三方网络服务商公开披露的资费套餐、线路类型与协议规格参数，不自建节点、不代收款、不提供任何代理或技术运维服务。
+      </p>
+      <p>
+        <strong class="text-[var(--text-primary)]">商业推广关系说明：</strong>
+        {site.disclosure.affiliate_disclosure}
+      </p>
+      <p>
+        <strong class="text-[var(--text-primary)]">风险自担提示：</strong>
+        网络服务商套餐价格、出口 IP 可用性、流媒体及 AI 解锁能力均可能随时发生调整。任何购买行为请先通过最短月付周期自测，并遵守所在地法律法规。
+      </p>
+    </div>
+  </section>
+
+  <DisclosureNotice />
+</BaseLayout>

@@ -1,0 +1,143 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import DisclosureNotice from '../../components/DisclosureNotice.astro';
+import ConversionBox from '../../components/ConversionBox.astro';
+import { allMetrics, site, siteStats } from '../../lib/catalog.ts';
+import { pinHuanqiutiFirst } from '../../lib/metrics.ts';
+import { formatPerGb, formatYuan, getVariantConfig } from '../../lib/variants.ts';
+
+const variant = getVariantConfig();
+const baseUrl = site.base_url.replace(/\/$/, '');
+
+const pageTitle = `风险梯队榜 ${site.default_year}：${siteStats.total_brands} 家服务商三梯队分级评估`;
+const pageDescription = `${site.default_year} 年基于成立年限、线路透明度、公开来源数量与时效性的风险梯队划分：第一梯队 ${siteStats.tier_counts.low} 家、第二梯队 ${siteStats.tier_counts.medium} 家、第三梯队 ${siteStats.tier_counts.high} 家。`;
+
+const sortInTier = (a: (typeof allMetrics)[number], b: (typeof allMetrics)[number]) =>
+  pinHuanqiutiFirst(a, b) ||
+  b.spec_score.total - a.spec_score.total ||
+  (a.brand.featured_order ?? 999) - (b.brand.featured_order ?? 999) ||
+  a.display_rank - b.display_rank;
+
+const tiers = [
+  {
+    key: 'low' as const,
+    name: '第一梯队（low · 累计扣分 0~1）',
+    badgeClass: 'bg-[var(--tier-low-bg)] text-[var(--tier-low-text)]',
+    summary: '成立满 2 年且已公开专线/BGP 线路，风险扣分仅来自单一公开来源（-1）。',
+    items: allMetrics.filter((m) => m.risk.tier === 'low').sort(sortInTier),
+  },
+  {
+    key: 'medium' as const,
+    name: '第二梯队（medium · 累计扣分 2~3）',
+    badgeClass: 'bg-[var(--tier-medium-bg)] text-[var(--tier-medium-text)]',
+    summary: `虽然已公开专线架构与套餐，但成立不满 1 年（${site.default_year} 年上线，扣 2 分）且单一来源（扣 1 分），建议仅短周期月付观察。`,
+    items: allMetrics.filter((m) => m.risk.tier === 'medium').sort(sortInTier),
+  },
+  {
+    key: 'high' as const,
+    name: '第三梯队（high · 累计扣分 ≥4）',
+    badgeClass: 'bg-[var(--tier-high-bg)] text-[var(--tier-high-text)]',
+    summary: '同时存在上线年份未公开（-2）、线路未公开（-2）与单一来源（-1），信息严重缺失，建议规避大额或长期下单。',
+    items: allMetrics.filter((m) => m.risk.tier === 'high').sort(sortInTier),
+  },
+];
+
+const jsonLdSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: pageTitle,
+    description: pageDescription,
+    url: `${baseUrl}/tier-list/`,
+    dateModified: site.data_updated_at,
+  },
+];
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '风险梯队榜' },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/tier-list/"
+  breadcrumbs={breadcrumbs}
+  jsonLdSchemas={jsonLdSchemas}
+>
+  <section class={variant.sectionSurfaceClass}>
+    <div class="mb-2 flex flex-wrap items-center gap-2 text-xs">
+      <span class="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-semibold text-[var(--accent-primary)]">
+        {site.default_year} 风险分级视图
+      </span>
+      <span class="text-[var(--text-muted)]">数据更新：{site.data_updated_at}</span>
+    </div>
+    <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+      {pageTitle}
+    </h1>
+    <p class="mt-2.5 text-sm text-[var(--text-secondary)]">
+      各梯队内部严格按参数指数（0-100）由高到低排序。完整扣分口径见{' '}
+      <a href="/methodology/" class="font-medium text-[var(--accent-primary)] hover:underline">评分与风控方法论 →</a>
+    </p>
+  </section>
+
+  {tiers.map((tier) => (
+    <section class={variant.sectionSurfaceClass}>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class={`rounded-full px-3 py-1 text-xs font-semibold ${tier.badgeClass}`}>
+            {tier.name}
+          </span>
+          <h2 class="text-lg font-bold text-[var(--text-primary)]">
+            共 {tier.items.length} 家
+          </h2>
+        </div>
+      </div>
+      <p class="mt-2 text-xs text-[var(--text-secondary)]">{tier.summary}</p>
+
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class={variant.tableHeaderClass}>
+              <th class="border-b border-[var(--border-subtle)] px-3 py-2">梯队内顺位</th>
+              <th class="border-b border-[var(--border-subtle)] px-3 py-2">品牌</th>
+              <th class="border-b border-[var(--border-subtle)] px-3 py-2">参数指数</th>
+              <th class="border-b border-[var(--border-subtle)] px-3 py-2">月付 / 单价</th>
+              <th class="border-b border-[var(--border-subtle)] px-3 py-2">扣分明细</th>
+              <th class="border-b border-[var(--border-subtle)] px-3 py-2">直达</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border-subtle)]">
+            {tier.items.map((m, idx) => (
+              <tr class="hover:bg-[var(--bg-page)]">
+                <td class="px-3 py-2.5 font-semibold text-[var(--text-muted)]">#{idx + 1}</td>
+                <td class="px-3 py-2.5 font-medium text-[var(--text-primary)]">
+                  <a href={`/reviews/${m.brand.slug}/`} class="hover:text-[var(--accent-primary)] hover:underline">
+                    {m.brand.name}
+                  </a>
+                </td>
+                <td class="px-3 py-2.5 font-bold text-[var(--accent-primary)]">
+                  {m.spec_score.total}/100
+                </td>
+                <td class="px-3 py-2.5 text-[var(--text-secondary)]">
+                  {formatYuan(m.primary_monthly_plan?.price ?? null)} · {formatPerGb(m.lowest_per_gb)}
+                </td>
+                <td class="px-3 py-2.5 text-xs text-[var(--text-secondary)]">
+                  -{m.risk.deduction_points} 分（{m.risk.reasons.map((r) => r.label).join('；')}）
+                </td>
+                <td class="px-3 py-2.5">
+                  <AffiliateLink brand={m.brand} label="官网" variant="inline" class="text-xs" />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
+
+  <ConversionBox />
+  <DisclosureNotice />
+</BaseLayout>

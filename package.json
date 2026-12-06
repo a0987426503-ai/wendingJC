@@ -1,0 +1,19 @@
+{
+  "name": "airport-seo-2027",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/seo-gate.mjs",
+    "preview": "astro preview",
+    "check:data": "node scripts/check-data.mjs",
+    "push:bing": "node scripts/push-indexnow.mjs",
+    "build:push": "npm run build && npm run push:bing"
+  },
+  "dependencies": {
+    "astro": "^7.4.14",
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

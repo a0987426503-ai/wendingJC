@@ -1,0 +1,179 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import type { TocItem } from '../../layouts/BaseLayout.astro';
+import DisclosureNotice from '../../components/DisclosureNotice.astro';
+import ConversionBox from '../../components/ConversionBox.astro';
+import { allMetrics, site } from '../../lib/catalog.ts';
+import { formatPerGb, formatYuan, getVariantConfig } from '../../lib/variants.ts';
+
+const variant = getVariantConfig();
+const baseUrl = site.base_url.replace(/\/$/, '');
+
+const pageTitle = `评分与风控方法论 ${site.default_year}：100 分参数指数公式与风险扣分规则`;
+const pageDescription = `公开展示 ${site.default_year} 年测评站的参数指数公式（不含速度）、套餐单价折算边界、风险扣分规则、最高分品牌完整算例及中立性声明。`;
+
+const topScored = [...allMetrics].sort(
+  (a, b) =>
+    b.spec_score.total - a.spec_score.total ||
+    (a.brand.featured_order ?? 999) - (b.brand.featured_order ?? 999) ||
+    a.brand.rank - b.brand.rank,
+)[0];
+
+const tocItems: TocItem[] = [
+  { id: 'meth-formula', text: '1. 参数指数公式（0-100）', depth: 2 },
+  { id: 'meth-example', text: '2. 最高分品牌完整算例', depth: 2 },
+  { id: 'meth-risk', text: '3. 风险等级扣分规则', depth: 2 },
+  { id: 'meth-plans', text: '4. 套餐单价衍生口径', depth: 2 },
+  { id: 'meth-policy', text: '5. 更新政策与中立性声明', depth: 2 },
+];
+
+const jsonLdSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDescription,
+    dateModified: site.data_updated_at,
+    datePublished: site.data_updated_at,
+    author: {
+      '@type': 'Organization',
+      name: site.site_name,
+    },
+    url: `${baseUrl}/methodology/`,
+  },
+];
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '评分方法论' },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/methodology/"
+  ogType="article"
+  breadcrumbs={breadcrumbs}
+  tocItems={tocItems}
+  jsonLdSchemas={jsonLdSchemas}
+>
+  <section class={variant.sectionSurfaceClass}>
+    <div class="mb-2 flex flex-wrap items-center gap-2 text-xs">
+      <span class="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-semibold text-[var(--accent-primary)]">
+        {site.default_year} 开源透明算法
+      </span>
+      <span class="text-[var(--text-muted)]">基准日期：{site.data_updated_at}</span>
+    </div>
+    <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+      {pageTitle}
+    </h1>
+    <p class="mt-2.5 text-sm text-[var(--text-secondary)]">
+      所有得分与风险分级均由纯函数模块 <code>src/lib/metrics.ts</code> 在构建期统一算出，禁止任何人工暗箱加减分。
+    </p>
+  </section>
+
+  <!-- 1. 参数指数公式 -->
+  <section id="meth-formula" class={variant.sectionSurfaceClass}>
+    <h2 class="text-xl font-bold text-[var(--text-primary)]">一、参数指数公式（满分 100，不含速度）</h2>
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full border-collapse text-xs sm:text-sm">
+        <thead>
+          <tr class={variant.tableHeaderClass}>
+            <th class="border-b border-[var(--border-subtle)] px-3 py-2.5">评估维度</th>
+            <th class="border-b border-[var(--border-subtle)] px-3 py-2.5">权重</th>
+            <th class="border-b border-[var(--border-subtle)] px-3 py-2.5">公开打分细则</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--border-subtle)] text-[var(--text-secondary)]">
+          <tr>
+            <td class="px-3 py-2.5 font-medium text-[var(--text-primary)]">线路规格</td>
+            <td class="px-3 py-2.5">30 分</td>
+            <td class="px-3 py-2.5">纯专线（IEPL/IPLC）= 30；专线+中转/BGP多线 = 24；中转/直连 = 14；未公开 = 10。</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2.5 font-medium text-[var(--text-primary)]">运营年限</td>
+            <td class="px-3 py-2.5">20 分</td>
+            <td class="px-3 py-2.5">以 {site.default_year} 减去上线年份：≥4 年 = 20；≥2 年 = 16；1 年 = 12；&lt;1 年或未知 = 8。</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2.5 font-medium text-[var(--text-primary)]">试用成本</td>
+            <td class="px-3 py-2.5">15 分</td>
+            <td class="px-3 py-2.5">按最低可付金额：≤15 元 = 15；≤25 元 = 12；≤40 元 = 9；≤60 元 = 6；更高或未知 = 3。</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2.5 font-medium text-[var(--text-primary)]">流量单价</td>
+            <td class="px-3 py-2.5">15 分</td>
+            <td class="px-3 py-2.5">按主推月付档每 GB：≤0.15 = 15；≤0.20 = 12；≤0.30 = 9；≤0.50 = 6；更高或未知 = 3。</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2.5 font-medium text-[var(--text-primary)]">设备与客户端</td>
+            <td class="px-3 py-2.5">10 分</td>
+            <td class="px-3 py-2.5">设备（不限 5 / ≥5 台 4 / ≥3 台 3 / 更少 1 / 未公开 3）+ 客户端（通用 5 / 仅官方 2 / 未公开 3）。</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2.5 font-medium text-[var(--text-primary)]">灵活与保障</td>
+            <td class="px-3 py-2.5">10 分</td>
+            <td class="px-3 py-2.5">支持月付 = +4；有不限时流量包 = +3；写明支持退款 = +3。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 2. 最高分完整算例 -->
+  <section id="meth-example" class={variant.sectionSurfaceClass}>
+    <h2 class="text-xl font-bold text-[var(--text-primary)]">
+      二、最高分品牌完整算例：{topScored.brand.name}（{topScored.spec_score.total} 分）
+    </h2>
+    <p class="mt-2 text-xs text-[var(--text-secondary)]">
+      自动选取全站最高分样本 <a href={`/reviews/${topScored.brand.slug}/`} class="text-[var(--accent-primary)] hover:underline">{topScored.brand.name}</a> 演示逐项验算过程：
+    </p>
+    <ul class="mt-3 space-y-1.5 text-sm text-[var(--text-secondary)]">
+      <li>1. 线路规格：标明 <strong>{topScored.brand.line_type_raw}</strong> → 得 <strong>{topScored.spec_score.breakdown.line_spec}</strong> 分。</li>
+      <li>2. 运营年限：{site.default_year} - {topScored.brand.launched_year} = {topScored.operating_years} 年 → 得 <strong>{topScored.spec_score.breakdown.operating_years}</strong> 分。</li>
+      <li>3. 试用成本：最低可付 {formatYuan(topScored.min_payable_price)} → 得 <strong>{topScored.spec_score.breakdown.trial_cost}</strong> 分。</li>
+      <li>4. 流量单价：主推月付单价 {formatPerGb(topScored.primary_monthly_plan?.per_gb ?? null)} → 得 <strong>{topScored.spec_score.breakdown.unit_price}</strong> 分。</li>
+      <li>5. 设备与客户端：均未公开，按中性规则 3 + 3 计 → 得 <strong>{topScored.spec_score.breakdown.device_and_client}</strong> 分。</li>
+      <li>6. 灵活与保障：支持月付（+4）{topScored.has_non_expiring_plan ? '+ 不限时包（+3）' : ''} → 得 <strong>{topScored.spec_score.breakdown.flexibility_and_guarantee}</strong> 分。</li>
+      <li class="pt-1 font-bold text-[var(--text-primary)]">
+        合计：{topScored.spec_score.breakdown.line_spec} + {topScored.spec_score.breakdown.operating_years} + {topScored.spec_score.breakdown.trial_cost} + {topScored.spec_score.breakdown.unit_price} + {topScored.spec_score.breakdown.device_and_client} + {topScored.spec_score.breakdown.flexibility_and_guarantee} = {topScored.spec_score.total} / 100 分。
+      </li>
+    </ul>
+  </section>
+
+  <!-- 3. 风险扣分规则 -->
+  <section id="meth-risk" class={variant.sectionSurfaceClass}>
+    <h2 class="text-xl font-bold text-[var(--text-primary)]">三、风险等级扣分规则</h2>
+    <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm text-[var(--text-secondary)]">
+      <li>成立不满 1 年或上线年份未知：<strong>-2 分</strong>；约 1 年：<strong>-1 分</strong>（满 2 年不扣分）。</li>
+      <li>线路规格未公开：<strong>-2 分</strong>；仅中转或直连线路：<strong>-1 分</strong>。</li>
+      <li>资料仅单一公开来源：<strong>-1 分</strong>。</li>
+      <li>资料更新日期距评估基准超过 180 天：<strong>-1 分</strong>。</li>
+      <li>梯队划分：累计扣分 <strong>0~1 分</strong> 为第一梯队（<code>low</code>）；<strong>2~3 分</strong> 为第二梯队（<code>medium</code>）；<strong>≥4 分</strong> 为第三梯队（<code>high</code>）。</li>
+    </ul>
+  </section>
+
+  <!-- 4. 套餐单价衍生口径 -->
+  <section id="meth-plans" class={variant.sectionSurfaceClass}>
+    <h2 class="text-xl font-bold text-[var(--text-primary)]">四、套餐单价衍生口径</h2>
+    <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm text-[var(--text-secondary)]">
+      <li>一次性不限时流量包（<code>non_expiring</code>）：月均折合价记为 <code>null</code>（不适用），<code>per_gb = 标价 ÷ 总流量</code>。</li>
+      <li>整年总量套餐（<code>per_year</code>，如 70GB/年）：绝不把总流量除以 12，严格按 <code>per_gb = 年费 ÷ 总流量</code> 计算。</li>
+      <li>区间流量（如 30~50GB）：存储保守下限 <code>30GB</code> 用于单价测算，并在备注中如实说明区间范围。</li>
+    </ul>
+  </section>
+
+  <!-- 5. 更新政策与中立性声明 -->
+  <section id="meth-policy" class="space-y-5">
+    <div class={variant.sectionSurfaceClass}>
+      <h2 class="text-xl font-bold text-[var(--text-primary)]">五、数据更新政策与中立性声明</h2>
+      <p class="mt-2.5 text-sm text-[var(--text-secondary)]">
+        {site.disclosure.neutrality_statement} {site.disclosure.no_fabrication_policy}
+      </p>
+    </div>
+
+    <DisclosureNotice />
+    <ConversionBox />
+  </section>
+</BaseLayout>

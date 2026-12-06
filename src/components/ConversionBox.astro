@@ -1,0 +1,144 @@
+---
+import AffiliateLink from './AffiliateLink.astro';
+import {
+  allMetrics,
+  featuredMetrics,
+  site,
+  topics,
+} from '../lib/catalog.ts';
+import type { BrandMetrics } from '../types/seo.ts';
+
+interface Props {
+  currentBrandId?: string;
+  relatedTopicSlugs?: string[];
+  heading?: string;
+}
+
+const {
+  currentBrandId,
+  relatedTopicSlugs = ['veteran', 'budget', 'iepl'],
+  heading = site.ui_config.conversion_box_heading,
+} = Astro.props;
+
+const anchorMetric: BrandMetrics =
+  featuredMetrics.find((m) => m.brand.id !== currentBrandId) ??
+  featuredMetrics[0];
+
+const anchorPrice = anchorMetric.primary_monthly_plan?.price ?? 20;
+
+const relatedMetrics = allMetrics
+  .filter(
+    (m) =>
+      m.brand.id !== currentBrandId &&
+      m.brand.id !== anchorMetric.brand.id &&
+      m.primary_monthly_plan !== null,
+  )
+  .sort((a, b) => {
+    const diffA = Math.abs((a.primary_monthly_plan?.price ?? 999) - anchorPrice);
+    const diffB = Math.abs((b.primary_monthly_plan?.price ?? 999) - anchorPrice);
+    if (diffA !== diffB) return diffA - diffB;
+    return b.spec_score.total - a.spec_score.total;
+  })
+  .slice(0, 2);
+
+const selectedTopics = topics
+  .filter((t) => relatedTopicSlugs.includes(t.slug))
+  .slice(0, 3);
+const fallbackTopics = selectedTopics.length >= 2 ? selectedTopics : topics.slice(0, 3);
+---
+
+<section
+  aria-label={heading}
+  class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6"
+>
+  <div class="mb-4">
+    <h2 class="text-lg font-semibold text-[var(--text-primary)]">{heading}</h2>
+    <p class="mt-1 text-sm text-[var(--text-secondary)]">
+      {site.ui_config.conversion_box_subheading}
+    </p>
+  </div>
+
+  <div class="grid gap-3 md:grid-cols-3">
+    {[anchorMetric, ...relatedMetrics].map((item, idx) => (
+      <div class="flex flex-col justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+        <div>
+          <div class="mb-1.5 flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-[var(--accent-primary)]">
+              {idx === 0 ? '主推参考' : '同价位备选'}
+            </span>
+            <span class="text-xs text-[var(--text-muted)]">
+              指数 {item.spec_score.total}/100
+            </span>
+          </div>
+          <h3 class="text-base font-semibold text-[var(--text-primary)]">
+            <a
+              href={`/reviews/${item.brand.slug}/`}
+              class="hover:text-[var(--accent-primary)] hover:underline underline-offset-4"
+            >
+              {item.brand.name}
+            </a>
+          </h3>
+          <p class="mt-1 text-xs text-[var(--text-secondary)]">
+            {item.primary_monthly_plan
+              ? `月付 ${item.primary_monthly_plan.price}元 / ${item.primary_monthly_plan.data_gb}GB`
+              : item.brand.plans_summary}
+          </p>
+          <p class="mt-1 text-xs text-[var(--text-muted)]">
+            线路：{item.brand.line_type_raw} · {item.risk.tier_label}
+          </p>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <a
+            href={`/reviews/${item.brand.slug}/`}
+            class="inline-flex shrink-0 items-center whitespace-nowrap rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          >
+            参数详情
+          </a>
+          <AffiliateLink
+            brand={item.brand}
+            label="直达官网"
+            variant="secondary"
+            class="!px-3 !py-1.5 !text-xs"
+          />
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4 text-xs">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-[var(--text-muted)]">快速跳转：</span>
+      <a
+        href="/providers/"
+        class="rounded-md bg-[var(--bg-subtle)] px-2.5 py-1 font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)]"
+      >
+        全部品牌参数总表
+      </a>
+      <a
+        href="/ranking/"
+        class="rounded-md bg-[var(--bg-subtle)] px-2.5 py-1 font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)]"
+      >
+        6 维度客观排行榜
+      </a>
+      <a
+        href="/compare/"
+        class="rounded-md bg-[var(--bg-subtle)] px-2.5 py-1 font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)]"
+      >
+        一对一对比中心
+      </a>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-[var(--text-muted)]">相关专题：</span>
+      {fallbackTopics.map((topic) => (
+        <a
+          href={`/recommend/${topic.slug}/`}
+          class="text-[var(--accent-primary)] hover:underline underline-offset-4"
+        >
+          {topic.title.replace(/^2027\s*/, '')}
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

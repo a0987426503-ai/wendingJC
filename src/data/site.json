@@ -1,0 +1,143 @@
+{
+  "variant_id": "variant-a",
+  "persona": "protocol-benchmark",
+  "shuffle_seed": 202701,
+  "site_name": "云路观察（站点名占位）",
+  "site_tagline": "2027 跨境网络服务参数索引与透明对比",
+  "domain": "2027wendingjichang.click",
+  "base_url": "https://2027wendingjichang.click",
+  "language": "zh-CN",
+  "default_year": 2027,
+  "data_updated_at": "2027-01-01",
+  "ui_config": {
+    "layout_variant": "classic",
+    "accent_theme": "slate-blue",
+    "header_style": "single-bar",
+    "footer_columns_order": ["categories", "featured", "trust"],
+    "nav_dropdown_label": "更多资料",
+    "featured_banner_badge": "本站推荐",
+    "featured_banner_subtitle": "基于 2027 年公开套餐参数与低风险梯队规则筛选",
+    "conversion_box_heading": "还没选好？",
+    "conversion_box_subheading": "可先对比主推服务商与相近价位方案，或按排行榜与专题维度继续筛选",
+    "disclosure_heading": "数据中立性与商业推广披露"
+  },
+  "keyword_strategy": {
+    "level_1_core": {
+      "level": 1,
+      "name": "一级核心转化词",
+      "page_role": "首页重点承接",
+      "homepage_primary": [
+        "机场推荐",
+        "稳定机场推荐",
+        "便宜机场推荐",
+        "专线机场推荐"
+      ],
+      "keywords": [
+        "机场推荐",
+        "机场推荐 2027",
+        "2027 机场推荐",
+        "稳定机场推荐",
+        "便宜机场推荐",
+        "专线机场推荐",
+        "高速机场推荐",
+        "好用机场推荐",
+        "靠谱机场推荐",
+        "老牌机场推荐"
+      ]
+    },
+    "level_2_category": {
+      "level": 2,
+      "name": "二级梯子类大词",
+      "page_role": "专题页承接",
+      "keywords": [
+        "梯子推荐",
+        "2027 梯子推荐",
+        "好用的梯子推荐",
+        "稳定梯子推荐",
+        "便宜梯子推荐",
+        "手机梯子推荐",
+        "电脑梯子推荐",
+        "梯子软件推荐",
+        "科学上网软件推荐",
+        "科学上网机场推荐"
+      ]
+    },
+    "level_3_clients": {
+      "level": 3,
+      "name": "三级客户端绑定词",
+      "page_role": "客户端指南与专题承接",
+      "keywords": [
+        "Clash 机场推荐",
+        "Clash 订阅机场推荐",
+        "Clash 节点推荐",
+        "Clash 科学上网机场",
+        "Clash Verge 机场推荐",
+        "Clash Meta 机场推荐",
+        "Shadowrocket 机场推荐",
+        "Shadowrocket 节点推荐",
+        "小火箭机场推荐",
+        "小火箭订阅推荐",
+        "Quantumult X 机场推荐",
+        "圈 X 机场推荐",
+        "Surge 机场推荐",
+        "Stash 机场推荐",
+        "v2rayN 机场推荐",
+        "v2rayNG 机场推荐",
+        "sing-box 机场推荐",
+        "Hiddify 机场推荐"
+      ],
+      "planned_titles": [
+        "Clash 机场推荐：2027 年适合 Clash 使用的稳定机场整理",
+        "Shadowrocket 机场推荐：小火箭用户怎么选择机场订阅",
+        "v2rayN 机场推荐：Windows 用户适合用哪些机场服务"
+      ]
+    },
+    "level_4_pricing": {
+      "level": 4,
+      "name": "四级价格/套餐类转化词",
+      "page_role": "预算与套餐专题承接",
+      "keywords": [
+        "便宜机场推荐",
+        "低价机场推荐",
+        "高性价比机场推荐",
+        "按量计费机场",
+        "不限时机场推荐",
+        "流量包机场推荐",
+        "月付机场推荐",
+        "年付机场推荐",
+        "机场优惠码",
+        "机场折扣码",
+        "机场优惠活动",
+        "机场试用",
+        "免费试用机场"
+      ]
+    },
+    "level_5_technical": {
+      "level": 5,
+      "name": "五级线路/技术类高价值词",
+      "page_role": "线路/AI/流媒体内容承接",
+      "keywords": [
+        "专线机场推荐",
+        "中转机场推荐",
+        "直连机场推荐",
+        "BGP 机场推荐",
+        "ChatGPT 机场推荐",
+        "TikTok 机场推荐",
+        "低延迟机场推荐",
+        "晚高峰稳定机场"
+      ],
+      "planned_titles": [
+        "专线机场推荐：IPLC、IEPL、中转线路有什么区别？",
+        "ChatGPT 机场推荐：哪些机场更适合访问 AI 工具？",
+        "流媒体解锁机场推荐：Netflix、Disney+ 解锁怎么选？"
+      ]
+    }
+  },
+  "disclosure": {
+    "neutrality_statement": "本站仅基于公开可核验的套餐定价、线路类型、协议规格与运营年份进行客观参数整理与量化计算，不代表任何服务商官方立场。",
+    "affiliate_disclosure": "部分推荐链接包含推广标识，您通过本站链接购买可能会为本站带来佣金收益，但这不会影响参数指数计算规则，也不会为未公开字段虚构任何优势信息。",
+    "methodology_note": "本站所有页面统计数据（品牌数量、月均价、每 GB 单价、参数指数与风险梯队）均在构建期由数据层动态计算得出，不含主观测速结论。",
+    "no_fabrication_policy": "对于原始资料中未披露的节点数量、设备限制、客户端兼容列表、退款政策、AI/流媒体解锁及测速结果，本站统一如实标注为未知（unknown）或未实测（not_tested）。",
+    "footer_disclaimer": "本站不提供服务，仅整理公开信息"
+  }
+}

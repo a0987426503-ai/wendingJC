@@ -1,0 +1,177 @@
+---
+import AffiliateLink from './AffiliateLink.astro';
+import { featuredMetrics, site } from '../lib/catalog.ts';
+
+interface Props {
+  limit?: number;
+  title?: string;
+}
+
+const {
+  limit = 1,
+  title = site.ui_config.featured_banner_badge,
+} = Astro.props;
+
+const displayItems = featuredMetrics.slice(0, Math.max(1, limit));
+const otherFeatured = featuredMetrics.slice(limit);
+
+const tierClassMap = {
+  low: 'bg-[var(--tier-low-bg)] text-[var(--tier-low-text)]',
+  medium: 'bg-[var(--tier-medium-bg)] text-[var(--tier-medium-text)]',
+  high: 'bg-[var(--tier-high-bg)] text-[var(--tier-high-text)]',
+};
+---
+
+<section
+  aria-label={title}
+  class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-xs sm:p-6"
+>
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+    <div class="flex items-center gap-2.5">
+      <span class="inline-flex items-center rounded-md bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-primary)]">
+        {title}
+      </span>
+      <span class="text-xs text-[var(--text-muted)]">
+        {site.ui_config.featured_banner_subtitle}
+      </span>
+    </div>
+    <span class="text-xs text-[var(--text-muted)]">
+      数据更新：{site.data_updated_at}
+    </span>
+  </div>
+
+  <div class="space-y-4">
+    {displayItems.map((item) => {
+      const primaryPlan = item.primary_monthly_plan;
+      const lowestEquiv = item.lowest_monthly_equiv;
+      const riskReasons = item.risk.reasons.map((r) => r.label).join('；') || '无扣分项';
+
+      return (
+        <div class="flex flex-col justify-between gap-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4 md:flex-row md:items-center">
+          <div class="min-w-0 flex-1 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold text-[var(--text-muted)]">
+                主推 #{item.brand.featured_order}
+              </span>
+              <h2 class="text-lg font-semibold text-[var(--text-primary)]">
+                <a
+                  href={`/reviews/${item.brand.slug}/`}
+                  class="hover:text-[var(--accent-primary)] hover:underline underline-offset-4"
+                >
+                  {item.brand.name}
+                </a>
+              </h2>
+              <span
+                class={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${tierClassMap[item.risk.tier]}`}
+              >
+                {item.risk.tier_label}（{item.risk.tier}）
+              </span>
+              <span class="inline-flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-xs text-[var(--text-secondary)]">
+                参数指数 {item.spec_score.total}/100
+              </span>
+            </div>
+
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[var(--text-secondary)]">
+              <span>
+                主推月付：
+                <strong class="font-semibold text-[var(--text-primary)]">
+                  {primaryPlan
+                    ? `${primaryPlan.price}元 / ${primaryPlan.data_gb}GB（${primaryPlan.per_gb.toFixed(4)}元/GB）`
+                    : '未公开'}
+                </strong>
+              </span>
+              {lowestEquiv !== null && (
+                <span>
+                  最低月均折合：
+                  <strong class="font-semibold text-[var(--text-primary)]">
+                    {lowestEquiv.toFixed(2)}元/月
+                  </strong>
+                </span>
+              )}
+              <span>线路：{item.brand.line_type_raw}</span>
+              <span>协议：{item.brand.protocols_raw}</span>
+              {item.operating_years !== null && (
+                <span>持续运营：{item.operating_years} 年（{item.brand.launched_year} 年上线）</span>
+              )}
+            </div>
+
+            <p class="text-xs text-[var(--text-muted)]">
+              综合评估：{item.brand.id === 'huanqiuti'
+                ? '全站 #1 基准主推，兼顾月付试错门槛与年付性价比，适合按周期稳步体验'
+                : riskReasons}
+            </p>
+          </div>
+
+          <div class="flex shrink-0 flex-wrap items-center gap-2.5 md:flex-col md:items-end">
+            <div class="flex items-center gap-2">
+              {item.brand.promo_code ? (
+                <button
+                  type="button"
+                  data-copy-code={item.brand.promo_code}
+                  class="js-copy-promo inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-dashed border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-medium text-[var(--accent-primary)] transition-colors hover:bg-[var(--bg-surface)]"
+                  title="点击复制优惠码"
+                >
+                  <span>优惠码：{item.brand.promo_code}</span>
+                  <span class="js-copy-status text-[11px] opacity-80">复制</span>
+                </button>
+              ) : (
+                <span class="whitespace-nowrap text-xs text-[var(--text-muted)]">
+                  暂无公开优惠码
+                </span>
+              )}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <a
+                href={`/reviews/${item.brand.slug}/`}
+                class="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+              >
+                查看参数评测
+              </a>
+              <AffiliateLink brand={item.brand} variant="primary" />
+            </div>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+
+  {otherFeatured.length > 0 && (
+    <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-3 text-xs text-[var(--text-secondary)]">
+      <span class="text-[var(--text-muted)]">其余主推评测直达：</span>
+      {otherFeatured.map((item) => (
+        <a
+          href={`/reviews/${item.brand.slug}/`}
+          class="rounded-md bg-[var(--bg-subtle)] px-2 py-1 text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
+        >
+          #{item.brand.featured_order} {item.brand.name}
+        </a>
+      ))}
+    </div>
+  )}
+</section>
+
+<script>
+  document.addEventListener('click', async (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const button = target.closest('.js-copy-promo');
+    if (!(button instanceof HTMLButtonElement)) return;
+    const code = button.dataset.copyCode;
+    if (!code) return;
+    const statusEl = button.querySelector('.js-copy-status');
+    try {
+      await navigator.clipboard.writeText(code);
+      if (statusEl) {
+        statusEl.textContent = '已复制';
+        setTimeout(() => {
+          statusEl.textContent = '复制';
+        }, 1800);
+      }
+    } catch {
+      if (statusEl) {
+        statusEl.textContent = code;
+      }
+    }
+  });
+</script>

@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import DisclosureNotice from '../../components/DisclosureNotice.astro';
+import ConversionBox from '../../components/ConversionBox.astro';
+import {
+  allMetrics,
+  comparisonPairs,
+  site,
+  siteStats,
+} from '../../lib/catalog.ts';
+import { formatPerGb, formatYuan, getVariantConfig } from '../../lib/variants.ts';
+
+const variant = getVariantConfig();
+const baseUrl = site.base_url.replace(/\/$/, '');
+
+const pageTitle = `全部机场品牌索引库 ${site.default_year}：${siteStats.total_brands} 家评测与套餐汇总`;
+const pageDescription = `${site.default_year} 年全部 ${siteStats.total_brands} 家机场服务商完整档案入口，含主推标识、线路协议、参数指数、风险梯队、独立评测及原始官网入口。`;
+
+const jsonLdSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: pageTitle,
+    description: pageDescription,
+    url: `${baseUrl}/providers/`,
+    dateModified: site.data_updated_at,
+  },
+];
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '全部品牌索引库' },
+];
+
+const tierBadgeClass = {
+  low: 'bg-[var(--tier-low-bg)] text-[var(--tier-low-text)]',
+  medium: 'bg-[var(--tier-medium-bg)] text-[var(--tier-medium-text)]',
+  high: 'bg-[var(--tier-high-bg)] text-[var(--tier-high-text)]',
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/providers/"
+  breadcrumbs={breadcrumbs}
+  jsonLdSchemas={jsonLdSchemas}
+>
+  <section class={variant.sectionSurfaceClass}>
+    <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-semibold text-[var(--accent-primary)]">
+          {site.default_year} 品牌全库 · {siteStats.total_brands} 家
+        </span>
+        <span class="text-[var(--text-muted)]">更新日期：{site.data_updated_at}</span>
+      </div>
+      <a href="/database/" class="font-medium text-[var(--accent-primary)] hover:underline">
+        查看全局数据分布统计 →
+      </a>
+    </div>
+    <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+      {pageTitle}
+    </h1>
+    <p class="mt-2 text-sm text-[var(--text-secondary)]">
+      汇集全站收录的全部 {siteStats.total_brands} 家服务商（含 {siteStats.featured_brands} 家主推品牌、{siteStats.total_plans} 个公开套餐）。点击任意卡片可进入完整参数评测页。
+    </p>
+  </section>
+
+  <section class={variant.gridCardsClass}>
+    {allMetrics.map((m) => {
+      const relatedCompare = comparisonPairs.find(
+        (p) => p.brand_a_id === m.brand.id || p.brand_b_id === m.brand.id,
+      );
+      return (
+        <article class="flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-mono text-[var(--text-muted)]">#{m.display_rank} · {m.brand.slug}</span>
+              <span class={`rounded-full px-2 py-0.5 text-[11px] font-medium ${tierBadgeClass[m.risk.tier]}`}>
+                {m.risk.tier_label}
+              </span>
+            </div>
+
+            <div class="mt-2 flex items-center gap-2">
+              <h2 class="text-lg font-bold text-[var(--text-primary)]">
+                <a href={`/reviews/${m.brand.slug}/`} class="hover:text-[var(--accent-primary)] hover:underline">
+                  {m.brand.name}
+                </a>
+              </h2>
+              {m.brand.featured && (
+                <span class="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--accent-primary)]">
+                  主推 #{m.brand.featured_order}
+                </span>
+              )}
+            </div>
+
+            <dl class="mt-3 space-y-1 text-xs text-[var(--text-secondary)]">
+              <div class="flex justify-between gap-2">
+                <dt class="text-[var(--text-muted)]">线路 / 协议</dt>
+                <dd class="font-medium text-[var(--text-primary)]">{m.brand.line_type_raw} · {m.brand.protocols_raw}</dd>
+              </div>
+              <div class="flex justify-between gap-2">
+                <dt class="text-[var(--text-muted)]">主推月付</dt>
+                <dd class="font-medium text-[var(--text-primary)]">
+                  {m.primary_monthly_plan ? `${m.primary_monthly_plan.price}元 / ${m.primary_monthly_plan.data_gb}GB` : '未公开'}
+                </dd>
+              </div>
+              <div class="flex justify-between gap-2">
+                <dt class="text-[var(--text-muted)]">最低每 GB</dt>
+                <dd>{formatPerGb(m.lowest_per_gb)}</dd>
+              </div>
+              <div class="flex justify-between gap-2">
+                <dt class="text-[var(--text-muted)]">参数指数</dt>
+                <dd class="font-bold text-[var(--accent-primary)]">{m.spec_score.total} / 100</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
+            <div class="flex items-center gap-2 text-xs">
+              <a href={`/reviews/${m.brand.slug}/`} class="font-medium text-[var(--accent-primary)] hover:underline">
+                完整评测
+              </a>
+              {relatedCompare && (
+                <a href={`/compare/${relatedCompare.slug}/`} class="text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+                  · 对比
+                </a>
+              )}
+            </div>
+            <AffiliateLink brand={m.brand} label="直达官网" variant="secondary" class="!px-2.5 !py-1 !text-xs" />
+          </div>
+        </article>
+      );
+    })}
+  </section>
+
+  <ConversionBox />
+  <DisclosureNotice />
+</BaseLayout>

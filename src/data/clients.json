@@ -1,0 +1,173 @@
+[
+  {
+    "id": "clash-verge",
+    "slug": "clash-verge",
+    "name": "Clash Verge Rev",
+    "aliases": ["Clash Verge", "Clash Meta", "Mihomo"],
+    "platforms": ["Windows", "macOS", "Linux"],
+    "supported_protocols": ["VLESS", "Trojan", "Shadowsocks", "VMess", "Hysteria2"],
+    "target_keywords": [
+      "Clash 机场推荐",
+      "Clash 订阅机场推荐",
+      "Clash 节点推荐",
+      "Clash 科学上网机场",
+      "Clash Verge 机场推荐",
+      "Clash Meta 机场推荐"
+    ],
+    "summary": "基于 Mihomo（Clash.Meta）内核的桌面端开源客户端，支持 VLESS 与 Trojan 订阅解析及规则分流。",
+    "setup_steps_outline": [
+      "安装对应系统版本的 Clash Verge Rev 客户端",
+      "在服务商面板获取通用或 Clash 格式订阅地址",
+      "导入订阅并启用系统代理或 TUN 模式"
+    ],
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "shadowrocket",
+    "slug": "shadowrocket",
+    "name": "Shadowrocket（小火箭）",
+    "aliases": ["小火箭"],
+    "platforms": ["iOS", "iPadOS", "macOS (Apple Silicon)"],
+    "supported_protocols": ["VLESS", "Trojan", "Shadowsocks", "VMess", "Hysteria2"],
+    "target_keywords": [
+      "Shadowrocket 机场推荐",
+      "Shadowrocket 节点推荐",
+      "小火箭机场推荐",
+      "小火箭订阅推荐"
+    ],
+    "summary": "iOS 平台常见的轻量代理工具，对 VLESS、Trojan 等协议与通用订阅链接兼容性良好。",
+    "setup_steps_outline": [
+      "通过非大陆区 Apple ID 在 App Store 获取 Shadowrocket",
+      "复制服务商提供的订阅链接或扫描二维码添加订阅",
+      "选择延迟测试或分流规则后开启连接"
+    ],
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "quantumult-x",
+    "slug": "quantumult-x",
+    "name": "Quantumult X（圈 X）",
+    "aliases": ["圈 X", "QX"],
+    "platforms": ["iOS", "iPadOS", "macOS (Apple Silicon)"],
+    "supported_protocols": ["Trojan", "Shadowsocks", "VMess", "VLESS"],
+    "target_keywords": [
+      "Quantumult X 机场推荐",
+      "圈 X 机场推荐"
+    ],
+    "summary": "面向高阶分流与脚本规则用户的 iOS 工具，配置订阅时需注意服务商是否提供对应格式节点。",
+    "setup_steps_outline": [
+      "确认服务商后台是否直接提供 Quantumult X 专用订阅",
+      "在资源解析或节点订阅中添加远端资源地址",
+      "配置分流策略与 MitM 规则（按需开启）"
+    ],
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "surge",
+    "slug": "surge",
+    "name": "Surge",
+    "aliases": ["Surge Mac", "Surge iOS"],
+    "platforms": ["macOS", "iOS", "iPadOS"],
+    "supported_protocols": ["Trojan", "Shadowsocks", "VMess"],
+    "target_keywords": [
+      "Surge 机场推荐"
+    ],
+    "summary": "Apple 生态中的专业网络调试与代理工具，适合需要精细化策略组与本地网关管理的用户。",
+    "setup_steps_outline": [
+      "在服务商面板检查是否输出 Surge 托管配置或策略组链接",
+      "导入配置文件或通过外部节点列表引用订阅",
+      "按需启用增强模式或规则集更新"
+    ],
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "stash",
+    "slug": "stash",
+    "name": "Stash",
+    "aliases": ["Stash iOS", "Stash Mac"],
+    "platforms": ["iOS", "iPadOS", "macOS"],
+    "supported_protocols": ["VLESS", "Trojan", "Shadowsocks", "VMess", "Hysteria2"],
+    "target_keywords": [
+      "Stash 机场推荐"
+    ],
+    "summary": "Apple 平台兼容 Clash 规则体系的客户端，可直接复用 Clash 生态配置与多协议节点。",
+    "setup_steps_outline": [
+      "复制服务商提供的 Clash 订阅链接",
+      "在 Stash 中导入配置文件并刷新订阅",
+      "按使用场景切换全局或规则分流模式"
+    ],
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "v2rayn",
+    "slug": "v2rayn",
+    "name": "v2rayN",
+    "aliases": ["v2rayN Windows"],
+    "platforms": ["Windows", "Linux", "macOS"],
+    "supported_protocols": ["VLESS", "Trojan", "VMess", "Shadowsocks", "Hysteria2"],
+    "target_keywords": [
+      "v2rayN 机场推荐"
+    ],
+    "summary": "Windows 平台主流多内核图形客户端，支持 Xray-core 与 sing-box 内核，原生适配 VLESS 与 Trojan。",
+    "setup_steps_outline": [
+      "下载包含 Xray 与 sing-box 内核的 v2rayN 发行版",
+      "通过订阅分组添加服务商订阅地址并更新",
+      "启用自动配置系统代理或 TUN 模式"
+    ],
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "v2rayng",
+    "slug": "v2rayng",
+    "name": "v2rayNG",
+    "aliases": ["v2rayNG Android"],
+    "platforms": ["Android"],
+    "supported_protocols": ["VLESS", "Trojan", "VMess", "Shadowsocks"],
+    "target_keywords": [
+      "v2rayNG 机场推荐"
+    ],
+    "summary": "Android 端轻量级开源客户端，面向 VLESS/Trojan 等通用订阅链接，占用资源较低。",
+    "setup_steps_outline": [
+      "在 Android 设备安装 v2rayNG 官方发布版本",
+      "在订阅分组设置中填入订阅链接并更新配置",
+      "选择节点后开启路由分流与连接开关"
+    ],
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "sing-box",
+    "slug": "sing-box",
+    "name": "sing-box",
+    "aliases": ["SFA", "SFI", "SFM"],
+    "platforms": ["Windows", "macOS", "Linux", "iOS", "Android"],
+    "supported_protocols": ["VLESS", "Trojan", "Shadowsocks", "VMess", "Hysteria2", "TUIC"],
+    "target_keywords": [
+      "sing-box 机场推荐"
+    ],
+    "summary": "全平台通用代理内核与官方客户端套件，适合偏好统一 JSON 规则与现代协议的用户。",
+    "setup_steps_outline": [
+      "确认服务商是否提供 sing-box 格式订阅或使用规则转换",
+      "在 Profiles 中导入远端配置文件",
+      "开启本地 TUN 服务并验证 DNS 分流"
+    ],
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "hiddify",
+    "slug": "hiddify",
+    "name": "Hiddify",
+    "aliases": ["Hiddify Next"],
+    "platforms": ["Windows", "macOS", "Linux", "iOS", "Android"],
+    "supported_protocols": ["VLESS", "Trojan", "Shadowsocks", "VMess", "Hysteria2"],
+    "target_keywords": [
+      "Hiddify 机场推荐"
+    ],
+    "summary": "基于 sing-box 的跨平台一体化客户端，界面简洁，适合多端统一导入订阅链接。",
+    "setup_steps_outline": [
+      "在对应操作系统安装 Hiddify 客户端",
+      "点击添加配置并粘贴服务商通用订阅地址",
+      "选择中国大陆分流区域模式后开启连接"
+    ],
+    "updated_at": "2027-01-01"
+  }
+]

@@ -1,0 +1,170 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import type { TocItem } from '../../layouts/BaseLayout.astro';
+import DisclosureNotice from '../../components/DisclosureNotice.astro';
+import ConversionBox from '../../components/ConversionBox.astro';
+import { issues, site } from '../../lib/catalog.ts';
+import { buildIssueGuideModel } from '../../lib/guideContent.ts';
+import { getVariantConfig } from '../../lib/variants.ts';
+import type { IssueItem } from '../../types/seo.ts';
+
+export function getStaticPaths() {
+  return issues.map((issue) => ({
+    params: { slug: issue.slug },
+    props: { issue },
+  }));
+}
+
+interface Props {
+  issue: IssueItem;
+}
+
+const { issue } = Astro.props;
+const model = buildIssueGuideModel(issue);
+const variant = getVariantConfig();
+const baseUrl = site.base_url.replace(/\/$/, '');
+
+const tocItems: TocItem[] = [
+  { id: 'issue-conclusion', text: '1. 简短结论', depth: 2 },
+  { id: 'issue-layers', text: '2. 六层排查表与步骤', depth: 2 },
+  { id: 'issue-pitfalls', text: '3. 常见误区', depth: 2 },
+  { id: 'issue-faq', text: '4. FAQ 与参考来源', depth: 2 },
+];
+
+const jsonLdSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: model.title,
+    description: model.description,
+    datePublished: model.updatedAt,
+    dateModified: model.updatedAt,
+    author: {
+      '@type': 'Organization',
+      name: site.site_name,
+    },
+    mainEntityOfPage: `${baseUrl}/issues/${issue.slug}/`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: model.faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.a,
+      },
+    })),
+  },
+];
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '排障中心', href: '/issues/' },
+  { name: issue.title },
+];
+---
+
+<BaseLayout
+  title={model.title}
+  description={model.description}
+  canonicalPath={`/issues/${issue.slug}/`}
+  ogType="article"
+  breadcrumbs={breadcrumbs}
+  tocItems={tocItems}
+  jsonLdSchemas={jsonLdSchemas}
+>
+  <article class="space-y-6">
+    <section class={variant.sectionSurfaceClass}>
+      <div class="mb-2 flex flex-wrap items-center gap-2 text-xs">
+        <span class="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-semibold text-[var(--accent-primary)]">
+          {issue.category}
+        </span>
+        <span class="text-[var(--text-muted)]">更新日期：{issue.updated_at}</span>
+      </div>
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        {model.title}
+      </h1>
+    </section>
+
+    <!-- 1. 简短结论 -->
+    <section id="issue-conclusion" class={variant.sectionSurfaceClass}>
+      <h2 class="text-xl font-bold text-[var(--text-primary)]">一、简短结论</h2>
+      <p class="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+        {model.shortConclusion}
+      </p>
+    </section>
+
+    <!-- 2. 六层排查表与处理步骤 -->
+    <section id="issue-layers" class={variant.sectionSurfaceClass}>
+      <h2 class="text-xl font-bold text-[var(--text-primary)]">二、六层排查表与处理步骤</h2>
+      <div class="mt-3 overflow-x-auto">
+        <table class="w-full border-collapse text-xs">
+          <thead>
+            <tr class={variant.tableHeaderClass}>
+              <th class="border-b border-[var(--border-subtle)] px-3 py-2">排查层级</th>
+              <th class="border-b border-[var(--border-subtle)] px-3 py-2">核查内容</th>
+              <th class="border-b border-[var(--border-subtle)] px-3 py-2">处理动作</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border-subtle)] text-[var(--text-secondary)]">
+            {model.troubleshootingLayers.map((row) => (
+              <tr>
+                <td class="px-3 py-2 font-semibold text-[var(--text-primary)]">{row.layer}</td>
+                <td class="px-3 py-2">{row.checkItem}</td>
+                <td class="px-3 py-2">{row.action}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <ol class="mt-4 space-y-2.5">
+        {model.steps.map((s) => (
+          <li class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+            <h3 class="text-sm font-bold text-[var(--text-primary)]">{s.title}</h3>
+            <p class="mt-1 text-xs text-[var(--text-secondary)]">{s.detail}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- 3. 常见坑 -->
+    <section id="issue-pitfalls" class={variant.sectionSurfaceClass}>
+      <h2 class="text-xl font-bold text-[var(--text-primary)]">三、常见误区</h2>
+      <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm text-[var(--text-secondary)]">
+        {model.pitfalls.map((p) => <li>{p}</li>)}
+      </ul>
+    </section>
+
+    <!-- 4. FAQ 与参考来源 -->
+    <section id="issue-faq" class={variant.sectionSurfaceClass}>
+      <h2 class="text-xl font-bold text-[var(--text-primary)]">四、常见问题与参考来源</h2>
+      <div class="mt-3 space-y-2.5">
+        {model.faqs.map((faq) => (
+          <details class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+            <summary class="cursor-pointer text-sm font-medium text-[var(--text-primary)]">
+              {faq.q}
+            </summary>
+            <p class="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">{faq.a}</p>
+          </details>
+        ))}
+      </div>
+
+      <div class="mt-4 border-t border-[var(--border-subtle)] pt-3 text-xs">
+        <span class="text-[var(--text-muted)]">参考来源：</span>
+        <div class="mt-2 flex flex-wrap gap-2">
+          {model.references.map((ref) => (
+            <a href={ref.href} class="rounded border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-1 text-[var(--accent-primary)]">
+              {ref.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <ConversionBox relatedTopicSlugs={model.relatedTopicSlugs} />
+    <DisclosureNotice />
+  </article>
+</BaseLayout>
