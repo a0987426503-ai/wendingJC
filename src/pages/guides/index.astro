@@ -2,14 +2,14 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import DisclosureNotice from '../../components/DisclosureNotice.astro';
 import ConversionBox from '../../components/ConversionBox.astro';
-import { posts, site, tutorials } from '../../lib/catalog.ts';
+import { clients, issues, posts, site, tutorials } from '../../lib/catalog.ts';
 import { getVariantConfig } from '../../lib/variants.ts';
 
 const variant = getVariantConfig();
 const baseUrl = site.base_url.replace(/\/$/, '');
 
-const pageTitle = `机场使用指南与深度专题 ${site.default_year} - ${site.site_name}`;
-const pageDescription = `${site.default_year} 年客户端选型、IPLC/IEPL 专线科普、AI/流媒体场景分析及月付年付计费教程合集。`;
+const pageTitle = `2027 机场推荐选购指南与客户端实战教程合集：配置、分流与排障`;
+const pageDescription = `${site.default_year} 年稳定机场推荐实战百科：涵盖 Clash、Shadowrocket、v2rayN 等主流客户端配置、IPLC/IEPL 专线科普、AI/流媒体场景指南、进阶分流调优与排障教程（全站共 ${posts.length + tutorials.length + clients.length + issues.length} 篇纯干货）。`;
 
 const jsonLdSchemas = [
   {
@@ -46,7 +46,9 @@ const breadcrumbs = [
       {pageTitle}
     </h1>
     <p class="mt-2 text-sm text-[var(--text-secondary)]">
-      覆盖 Clash、Shadowrocket、v2rayN 客户端选型、IPLC/IEPL 专线对比、AI/流媒体场景评估与套餐防坑教程。
+      覆盖 Clash、Shadowrocket、v2rayN 客户端选型、IPLC/IEPL 专线对比、AI/流媒体场景评估、进阶分流与协议调优，以及配套{' '}
+      <a href="/clients/" class="font-medium text-[var(--accent-primary)] hover:underline">{clients.length} 篇客户端配置指南</a> 与{' '}
+      <a href="/issues/" class="font-medium text-[var(--accent-primary)] hover:underline">{issues.length} 篇故障排障手册</a>（全站共 {posts.length + tutorials.length + clients.length + issues.length} 篇纯干货文章）。
     </p>
   </section>
 

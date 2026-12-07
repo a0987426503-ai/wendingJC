@@ -89,10 +89,15 @@ assert.equal(site.default_year, 2027, 'site.default_year must be 2027');
 assert.equal(site.data_updated_at, '2027-01-01', 'site.data_updated_at must be 2027-01-01');
 assert.equal(brands.length, 20, 'brands.json must contain all 20 brands');
 assert.ok(clients.length >= 9, 'clients.json must contain standard client guides');
-assert.ok(posts.length >= 6, 'posts.json must contain pre-configured planned articles');
+assert.ok(posts.length >= 7, 'posts.json must contain 7 articles');
 assert.ok(tutorials.length >= 4, 'tutorials.json must contain tutorials');
 assert.ok(topics.length >= 6, 'topics.json must contain recommend topics');
 assert.ok(issues.length >= 4, 'issues.json must contain troubleshooting guides');
+assert.equal(
+  posts.length + tutorials.length + clients.length + issues.length,
+  24,
+  'Total pure guide articles across posts/tutorials/clients/issues must equal 24',
+);
 
 const brandIdSet = new Set(brands.map((b) => b.id));
 assert.equal(brandIdSet.size, 20, 'Duplicate brand ids detected');
@@ -175,25 +180,35 @@ for (const board of boards) {
   }
 }
 
-// Rule D2: Fixed ranks 1-8 + deterministic seeded shuffle for rank 9-20
-const expectedTop8 = [
-  'huanqiuti',
-  'dalaoyun',
-  'yunjixiexian',
-  'shenxingjiasu',
-  'liulianyuan',
-  'shandianshu',
-  'guangnianti',
-  'guangsuyun',
-];
+// Rule D2: Fixed #1-#3, seeded #4-#6 (shenxingjiasu/liulianyuan/shandianshu), fixed #7-#8 (jilian/guangsuyun), seeded #9-#20 (including guangnianti)
 assert.deepEqual(
-  allMetrics.slice(0, 8).map((m) => m.brand.id),
-  expectedTop8,
-  'Top 8 order must remain strictly fixed',
+  allMetrics.slice(0, 3).map((m) => m.brand.id),
+  ['huanqiuti', 'dalaoyun', 'yunjixiexian'],
+  'Top 3 order must be huanqiuti, dalaoyun, yunjixiexian',
 );
-const rawTail = brands.slice(8).map((b) => b.id);
-const shuffledTail = allMetrics.slice(8).map((m) => m.brand.id);
-assert.notDeepEqual(shuffledTail, rawTail, 'Rank 9+ must be shuffled by variant shuffle_seed');
+assert.deepEqual(
+  allMetrics
+    .slice(3, 6)
+    .map((m) => m.brand.id)
+    .sort(),
+  ['liulianyuan', 'shandianshu', 'shenxingjiasu'],
+  'Ranks 4-6 must consist of shenxingjiasu, liulianyuan, shandianshu',
+);
+assert.deepEqual(
+  allMetrics.slice(6, 8).map((m) => m.brand.id),
+  ['jilian', 'guangsuyun'],
+  'Ranks 7-8 must be fixed as jilian and guangsuyun',
+);
+const tailIds = allMetrics.slice(8).map((m) => m.brand.id);
+assert.ok(tailIds.includes('guangnianti'), 'guangnianti must be placed in rank 9+ pool');
+const sortedTailIds = [...tailIds].sort((a, b) => a.localeCompare(b));
+assert.notDeepEqual(tailIds, sortedTailIds, 'Rank 9+ must be shuffled by variant shuffle_seed');
+const secondEval = evaluateAllBrands(brands, plans, site);
+assert.deepEqual(
+  secondEval.map((m) => m.brand.id),
+  allMetrics.map((m) => m.brand.id),
+  'Seeded ordering must be strictly deterministic across runs',
+);
 
 // Rule E: 12-18 comparison pairs, alphabetical <a-vs-b>, deduplicated
 assert.ok(
@@ -274,13 +289,15 @@ for (const m of allMetrics.filter((x) => x.brand.featured)) {
   );
 }
 
-console.log('\n--- 变体 A 全站前 10 名顺序（1~8 固定 + 9~20 确定性重排） ---');
+console.log('\n--- 全站前 10 名顺序（1~3 固定 + 4~6 种子重排 + 7~8 固定 + 9~20 种子重排） ---');
 console.log(
   allMetrics
     .slice(0, 10)
     .map((m) => `#${m.display_rank} ${m.brand.name}(${m.brand.id})`)
     .join(' | '),
 );
+const guangniantiMetric = allMetrics.find((m) => m.brand.id === 'guangnianti');
+console.log(`光年梯所在名次: #${guangniantiMetric?.display_rank}`);
 console.log(
   `9~20 重排完整序: ${allMetrics
     .slice(8)

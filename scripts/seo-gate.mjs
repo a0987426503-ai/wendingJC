@@ -106,7 +106,29 @@ function runSeoGate() {
     pushError('SSOT_YEAR', `site.data_updated_at 必须以 2027- 开头，当前为 ${site.data_updated_at}`);
   }
 
+  // Verify no _redirects file exists anywhere in public/ or dist/
+  if (fs.existsSync(path.join(ROOT_DIR, 'public/_redirects')) || fs.existsSync(path.join(DIST_DIR, '_redirects'))) {
+    pushError('REDIRECT_FILE', '检测到禁止存在的 _redirects 文件');
+  }
+
   const currentMetrics = evaluateAllBrands(brands, plans, site, site.data_updated_at);
+  // Verify ranking rules: #1 huanqiuti, #2 dalaoyun, #3 yunjixiexian, #4-#6 shuffled featured, #7 jilian, #8 guangsuyun, #9+ shuffled including guangnianti
+  const top3 = currentMetrics.slice(0, 3).map((m) => m.brand.id);
+  if (JSON.stringify(top3) !== JSON.stringify(['huanqiuti', 'dalaoyun', 'yunjixiexian'])) {
+    pushError('RANKING', `前 3 名顺位不匹配: 实际 ${top3.join(', ')}`);
+  }
+  const mid3 = currentMetrics.slice(3, 6).map((m) => m.brand.id).sort();
+  if (JSON.stringify(mid3) !== JSON.stringify(['liulianyuan', 'shandianshu', 'shenxingjiasu'])) {
+    pushError('RANKING', `第 4~6 名成员不匹配: 实际 ${mid3.join(', ')}`);
+  }
+  const rank78 = currentMetrics.slice(6, 8).map((m) => m.brand.id);
+  if (JSON.stringify(rank78) !== JSON.stringify(['jilian', 'guangsuyun'])) {
+    pushError('RANKING', `第 7~8 名顺位不匹配: 实际 ${rank78.join(', ')}`);
+  }
+  const rank9Plus = currentMetrics.slice(8).map((m) => m.brand.id);
+  if (!rank9Plus.includes('guangnianti')) {
+    pushError('RANKING', '光年梯(guangnianti)未归入第 9 名及以后重排池');
+  }
   for (const m of currentMetrics) {
     const refMs = Date.parse(`${site.data_updated_at}T00:00:00Z`);
     const brandMs = Date.parse(`${m.brand.data_updated_at}T00:00:00Z`);
@@ -129,13 +151,29 @@ function runSeoGate() {
   const htmlFiles = allDistFiles.filter((f) => f.endsWith('.html'));
   const xmlFiles = allDistFiles.filter((f) => f.endsWith('.xml'));
 
-  // 4b. Legacy year scan across ALL dist artifacts
+  // 4b. Legacy year, /go/ redirect & forbidden code/ledger tokens scan across dist artifacts
+  const FORBIDDEN_HTML_TOKENS = [
+    ['unknown', /\bunknown\b/i],
+    ['not_tested', /\bnot_tested\b/i],
+    ['null', /\bnull\b/i],
+    ['undefined', /\bundefined\b/i],
+    ['未公开(null)', /未公开\s*\(null\)/i],
+    ['全库', /全库/],
+    ['服务实体', /服务实体/],
+    ['建档', /建档/],
+    ['台账', /台账/],
+    ['名录', /名录/],
+    ['参数索引', /参数索引/],
+    ['规格总表', /规格总表/],
+  ];
+
   for (const f of allDistFiles) {
     const content = fs.readFileSync(f, 'utf8');
+    const rel = path.relative(DIST_DIR, f);
     if (content.includes(LEGACY_YEAR_TOKEN)) {
       pushError(
         'LEGACY_YEAR',
-        `构建产物 ${path.relative(DIST_DIR, f)} 中检测到禁止年份 ${LEGACY_YEAR_TOKEN}`,
+        `构建产物 ${rel} 中检测到禁止年份 ${LEGACY_YEAR_TOKEN}`,
       );
     }
     if (
@@ -145,8 +183,15 @@ function runSeoGate() {
     ) {
       pushError(
         'AFFILIATE_REDIRECT',
-        `构建产物 ${path.relative(DIST_DIR, f)} 中存在禁止的 /go/ 跳转链接`,
+        `构建产物 ${rel} 中存在禁止的 /go/ 跳转链接`,
       );
+    }
+    if (f.endsWith('.html')) {
+      for (const [label, regex] of FORBIDDEN_HTML_TOKENS) {
+        if (regex.test(content)) {
+          pushError('FORBIDDEN_TOKEN', `${rel} 中检测到禁止代码词/台账词 "${label}"`);
+        }
+      }
     }
   }
 
@@ -223,11 +268,12 @@ function runSeoGate() {
     }
   }
 
-  // Track titles, canonicals, and internal graph for BFS
+  // Track titles, canonicals, article counts/lengths, and internal graph for BFS
   const seenTitles = new Map();
   const seenCanonicals = new Map();
   const adjacency = new Map();
   let totalAffiliateAnchors = 0;
+  const detailArticlesReport = [];
 
   for (const htmlFile of htmlFiles) {
     const route = htmlFileToRoute(htmlFile);
@@ -413,14 +459,40 @@ function runSeoGate() {
         const marker = `aria-label="${site.ui_config.conversion_box_heading}"`;
         const convIdx = articleMatch[1].indexOf(marker);
         const articleBody = convIdx === -1 ? articleMatch[1] : articleMatch[1].slice(0, convIdx);
+        const plainBody = articleBody.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+        const hanCount = (plainBody.match(/[\u4e00-\u9fff]/g) ?? []).length;
+        let violationCount = 0;
+
         for (const b of brands) {
           if (articleBody.includes(b.name)) {
             pushError('ARTICLE_DEBRAND', `文章详情页 ${route} 正文违规出现品牌名 "${b.name}"`);
+            violationCount += 1;
           }
           if (b.promo_code && articleBody.includes(b.promo_code)) {
             pushError('ARTICLE_DEBRAND', `文章详情页 ${route} 正文违规出现优惠码 "${b.promo_code}"`);
+            violationCount += 1;
           }
         }
+        const priceMatches = plainBody.match(/\d+(?:\.\d+)?\s*元/g);
+        if (priceMatches && priceMatches.length > 0) {
+          pushError(
+            'ARTICLE_DEBRAND',
+            `文章详情页 ${route} 正文违规出现价格描述: ${priceMatches.join(', ')}`,
+          );
+          violationCount += priceMatches.length;
+        }
+        if (hanCount < 1000) {
+          pushError(
+            'ARTICLE_LENGTH',
+            `文章详情页 ${route} 正文纯汉字仅 ${hanCount} 字，低于 1000 字下限`,
+          );
+        }
+        detailArticlesReport.push({
+          route,
+          title,
+          hanCount,
+          violationCount,
+        });
       }
     }
 
@@ -432,6 +504,13 @@ function runSeoGate() {
         pushError('DISCLOSURE', `包含推广外链的页面 ${route} 缺少商业推广披露声明（DisclosureNotice）`);
       }
     }
+  }
+
+  if (detailArticlesReport.length !== 24) {
+    pushError(
+      'ARTICLE_COUNT',
+      `全站纯干货文章详情页数量必须为 24 篇，当前实际为 ${detailArticlesReport.length} 篇`,
+    );
   }
 
   // 7. BFS click depth check from '/'
@@ -481,6 +560,8 @@ function runSeoGate() {
   console.log(`• 优惠码与时效规则: 所有优惠码匹配 SSOT，180 天风险扣分规则探针验证通过，dateModified >= datePublished`);
   console.log(`• 年份合规扫描: 默认年份 ${site.default_year}，${allDistFiles.length} 个构建产物中零 ${LEGACY_YEAR_TOKEN} 残留`);
   console.log(`• 结构化数据校验: 所有 JSON-LD 解析通过，0 处 AggregateRating`);
+  console.log(`• 纯干货文章质检: ${detailArticlesReport.length} 篇全部 ≥1000 纯汉字（最低 ${Math.min(...detailArticlesReport.map((a) => a.hanCount))} 字），正文 0 品牌名/价格/优惠码`);
+  console.log(`• 排名规则校验: #1 环球梯, #2 大佬云, #3 云界线, #4~#6(${currentMetrics.slice(3, 6).map((m) => m.brand.name).join('/')}), #7 极连云, #8 光速云, 光年梯(#${currentMetrics.find((m) => m.brand.id === 'guangnianti')?.display_rank})归入 #9+ 重排池`);
   console.log(`• 转化与披露校验: 文章/客户端/排障详情页 100% 含 ConversionBox，含外链页面 100% 含 DisclosureNotice`);
   console.log(`• 死链与点击深度: 0 条 404 死链，0 个孤儿页，全站最大点击深度 = ${maxDepth} (≤ 3)`);
   console.log('============================================================\n');

@@ -20,8 +20,8 @@ import { formatPerGb, formatYuan, getVariantConfig } from '../lib/variants.ts';
 const variant = getVariantConfig();
 const baseUrl = site.base_url.replace(/\/$/, '');
 
-const pageTitle = `机场推荐 ${site.default_year}：${siteStats.total_brands} 家专线机场怎么选、怎么避坑`;
-const pageDescription = `${site.default_year} 年机场推荐与稳定机场推荐参数实录：基于 ${siteStats.total_brands} 家公开资料动态计算月付区间、IEPL/IPLC 专线占比、每 GB 单价与风险梯队，兼顾便宜机场推荐与专线机场推荐对比。`;
+const pageTitle = `2027 机场推荐与稳定机场推荐：${siteStats.total_brands} 家高速专线机场深度测评与避坑指南`;
+const pageDescription = `${site.default_year} 年机场推荐、稳定机场推荐与靠谱机场推荐实证评测：涵盖 ${siteStats.total_brands} 家高速专线机场月付门槛、IEPL/IPLC 专线占比、每 GB 单价测算与三梯队可靠性评级，兼顾便宜机场推荐与老牌机场推荐对比。`;
 
 // Dynamic summary metrics computed from allMetrics
 const monthlyPrices = allMetrics
@@ -43,7 +43,7 @@ const topScoredMetric = [...allMetrics].sort(
   (a, b) =>
     b.spec_score.total - a.spec_score.total ||
     (a.brand.featured_order ?? 999) - (b.brand.featured_order ?? 999) ||
-    a.brand.rank - b.brand.rank,
+    a.display_rank - b.display_rank,
 )[0];
 
 // All plans flattened with brand context for H2 #5
@@ -113,18 +113,18 @@ const tierGroups = [
 ];
 
 const tocItems: TocItem[] = [
-  { id: 'sec-concepts', text: '1. 四个核心概念', depth: 2 },
+  { id: 'sec-concepts', text: '1. 四个核心技术口径', depth: 2 },
   { id: 'sec-checklist', text: '2. 付款前核对五件事', depth: 2 },
-  { id: 'sec-featured', text: '3. 本站主推清单', depth: 2 },
-  { id: 'sec-all-brands', text: `4. 全部 ${siteStats.total_brands} 家规格总表`, depth: 2 },
-  { id: 'sec-all-plans', text: '5. 全部套餐明细表', depth: 2 },
-  { id: 'sec-rankings', text: '6. 榜单速览', depth: 2 },
-  { id: 'sec-algorithm', text: '7. 参数指数算法与算例', depth: 2 },
-  { id: 'sec-risk-tiers', text: '8. 风险梯队一览', depth: 2 },
-  { id: 'sec-scenarios', text: '9. 按预算与用途选', depth: 2 },
-  { id: 'sec-topics-clients', text: '10. 专题页与客户端入口', depth: 2 },
-  { id: 'sec-pitfalls', text: '11. 常见避坑与新手步骤', depth: 2 },
-  { id: 'sec-disclosure-faq', text: '12. 更新记录、来源与 FAQ', depth: 2 },
+  { id: 'sec-featured', text: '3. 稳定机场优选梯队', depth: 2 },
+  { id: 'sec-all-brands', text: `4. ${siteStats.total_brands} 家专线横向总览`, depth: 2 },
+  { id: 'sec-all-plans', text: '5. 公开套餐资费明细', depth: 2 },
+  { id: 'sec-rankings', text: '6. 六大维度榜单速览', depth: 2 },
+  { id: 'sec-algorithm', text: '7. 量化评分与高分拆解', depth: 2 },
+  { id: 'sec-risk-tiers', text: '8. 可靠性梯队分级一览', depth: 2 },
+  { id: 'sec-scenarios', text: '9. 按预算与用途挑选', depth: 2 },
+  { id: 'sec-topics-clients', text: '10. 专题与客户端指南', depth: 2 },
+  { id: 'sec-pitfalls', text: '11. 新手避坑与上手步骤', depth: 2 },
+  { id: 'sec-disclosure-faq', text: '12. 更新记录、声明与 FAQ', depth: 2 },
 ];
 
 const homeFaqs = [
@@ -150,7 +150,7 @@ const jsonLdSchemas = [
   {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: `${site.default_year} 本站主推专线机场清单`,
+    name: `${site.default_year} 本站优选推荐专线机场梯队`,
     numberOfItems: featuredMetrics.length,
     itemListElement: featuredMetrics.map((m, idx) => ({
       '@type': 'ListItem',
@@ -213,7 +213,7 @@ const tierBadgeClass = {
       <!-- 6 动态计算指标卡片（3 列 × 2 行舒展排布） -->
       <div class="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
         <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
-          <p class="text-xs font-medium text-[var(--text-muted)]">收录品牌总数</p>
+          <p class="text-xs font-medium text-[var(--text-muted)]">收录评测机场数</p>
           <p class="mt-1.5 text-xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums whitespace-nowrap">
             {siteStats.total_brands} 家
           </p>
@@ -310,7 +310,7 @@ const tierBadgeClass = {
           <tr>
             <td class="px-3 py-2.5 font-medium text-[var(--text-primary)]">月付 vs 年付总量</td>
             <td class="px-3 py-2.5">“60GB/月”年付指每月重置 60GB（全年 720GB）；“70GB/年”指全年总流量共 70GB。</td>
-            <td class="px-3 py-2.5">本站计算引擎严格区分 <code>per_month</code> 与 <code>per_year</code>，绝不把整年总量除以 12 误算单价。</td>
+            <td class="px-3 py-2.5">本站计算模型严格区分按月重置与整年固定总量，绝不把整年总量直接除以 12 误算单价。</td>
           </tr>
           <tr>
             <td class="px-3 py-2.5 font-medium text-[var(--text-primary)]">风险梯队（一/二/三）</td>
@@ -331,7 +331,7 @@ const tierBadgeClass = {
       <li class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5 text-sm">
         <span class="text-xs font-bold text-[var(--accent-primary)]">01 · 确认设备上限</span>
         <p class="mt-1 text-xs text-[var(--text-secondary)]">
-          原始公开清单未写明各家在线设备数，多终端同时使用前先在官网控制面板或工单核实。
+          原始公开资料未逐项列明在线设备数限制，多终端同时使用前先在官网控制面板或工单核实。
         </p>
       </li>
       <li class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5 text-sm">
@@ -365,10 +365,10 @@ const tierBadgeClass = {
   <section id="sec-featured" class={variant.sectionSurfaceClass}>
     <div class="flex flex-wrap items-baseline justify-between gap-2">
       <h2 class="text-xl font-bold text-[var(--text-primary)]">
-        三、本站主推清单（共 {featuredMetrics.length} 家）
+        三、2027 稳定机场推荐核心梯队（共 {featuredMetrics.length} 家优选）
       </h2>
       <span class="text-xs text-[var(--text-muted)]">
-        均位于第一梯队（低风险），按公开主推顺序排列
+        均位于低风险第一梯队，按站点优选顺位排列
       </span>
     </div>
 
@@ -500,7 +500,7 @@ const tierBadgeClass = {
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="text-xl font-bold text-[var(--text-primary)]">
-          四、全部 {siteStats.total_brands} 家规格总表
+          四、{siteStats.total_brands} 家高速专线机场横向选购总览
         </h2>
         <p class="mt-1 text-xs text-[var(--text-secondary)]">
           支持按名称、线路或风险梯队筛选，点击表头可切换升序/降序排列（全部数值由构建期计算）。
@@ -520,9 +520,9 @@ const tierBadgeClass = {
           class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2 py-1.5 text-xs text-[var(--text-primary)]"
         >
           <option value="all">全部梯队</option>
-          <option value="low">第一梯队 (low)</option>
-          <option value="medium">第二梯队 (medium)</option>
-          <option value="high">第三梯队 (high)</option>
+          <option value="low">第一梯队（低风险）</option>
+          <option value="medium">第二梯队（中等关注）</option>
+          <option value="high">第三梯队（审慎观察）</option>
         </select>
       </div>
     </div>
@@ -614,10 +614,10 @@ const tierBadgeClass = {
   <!-- H2 #5: 全部套餐明细表 -->
   <section id="sec-all-plans" class={variant.sectionSurfaceClass}>
     <h2 class="text-xl font-bold text-[var(--text-primary)]">
-      五、全部套餐明细表（共 {siteStats.total_plans} 档）
+      五、全站公开套餐资费与每 GB 单价明细（共 {siteStats.total_plans} 档）
     </h2>
     <p class="mt-1 text-xs text-[var(--text-secondary)]">
-      严格按 SSOT 规则派生：一次性不限时包（<code>non_expiring</code>）月均价记为 <code>null</code>（不适用）；整年总量套餐（<code>per_year</code>，如灵动云/暮光加速 70GB/年）按年费 ÷ 总流量计算每 GB 单价，不将流量除以 12；闪跃暂未公开套餐故不收录虚构档位。
+      严格按公开计费口径换算：一次性不限时流量包不折算月均价（按总价 ÷ 总流量计算单价）；整年固定总量套餐（如 70GB/年）按年费 ÷ 全年总量计算每 GB 单价，不将流量除以 12；暂未公开套餐的样本不作任何虚构补录。
     </p>
 
     <div class="mt-4 overflow-x-auto">
@@ -956,14 +956,14 @@ const tierBadgeClass = {
         <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
           <strong class="text-[var(--text-primary)]">最近更新记录（{site.data_updated_at}）</strong>
           <p class="mt-1.5">
-            完成 {site.default_year} 年度首轮 {siteStats.total_brands} 家品牌、{siteStats.total_plans} 个公开套餐的数据建档与计算引擎校验。更多历史记录见{' '}
+            完成 {site.default_year} 年度首轮 {siteStats.total_brands} 家专线机场、{siteStats.total_plans} 个公开套餐的数据核验与模型校验。更多历史记录见{' '}
             <a href="/changelog/" class="text-[var(--accent-primary)] hover:underline">更新日志</a>。
           </p>
         </div>
         <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
           <strong class="text-[var(--text-primary)]">资料来源说明</strong>
           <p class="mt-1.5">
-            当前全部数据来自收录的公开套餐与基础参数清单；未公开项按“未公开 / 未检测”规则保留空白，详见{' '}
+            当前全部数据来自各服务商公开披露的套餐与线路基础信息；暂未披露项统一引导以官网实时规则为准，详见{' '}
             <a href="/about/" class="text-[var(--accent-primary)] hover:underline">关于与收录标准</a>。
           </p>
         </div>

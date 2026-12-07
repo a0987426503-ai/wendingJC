@@ -17,19 +17,19 @@ import { getVariantConfig } from '../../lib/variants.ts';
 const variant = getVariantConfig();
 const baseUrl = site.base_url.replace(/\/$/, '');
 
-const pageTitle = `数据更新日志 ${site.default_year} - ${site.site_name}`;
-const pageDescription = `${site.site_name} ${site.default_year} 年建档与计算引擎迭代记录，当前数据基准日期为 ${site.data_updated_at}。`;
+const pageTitle = `2027 机场评测数据更新日志与模型迭代记录 - ${site.site_name}`;
+const pageDescription = `${site.site_name} ${site.default_year} 年公开核验数据、计算模型与纯干货教程迭代记录，当前数据基准日期为 ${site.data_updated_at}。`;
 
 const changelogEntries = [
   {
     date: site.data_updated_at,
-    version: 'v2027.1.0',
-    title: `${site.default_year} 年度首轮全量建档与程序化评测框架上线`,
+    version: 'v2027.2.0',
+    title: `${site.default_year} 年度高权重内容升级、榜单规则校准与 24 篇纯干货扩充`,
     items: [
-      `完成 ${siteStats.total_brands} 家品牌（含 ${siteStats.featured_brands} 家主推）与 ${siteStats.total_plans} 个公开套餐的结构化录入。`,
-      `上线 0-100 参数指数与三梯队风险评估引擎（第一梯队 ${siteStats.tier_counts.low} 家、第二梯队 ${siteStats.tier_counts.medium} 家、第三梯队 ${siteStats.tier_counts.high} 家）。`,
-      `生成 6 个客观排行榜、${comparisonPairs.length} 组一对一对比页、${topics.length} 个核心场景专题、${posts.length + tutorials.length} 篇指南与教程、${clients.length} 个客户端专栏及 ${issues.length} 篇故障排查手册。`,
-      `完成全站单文件静态 Sitemap（/sitemap.xml）与 /feed.xml 构建。`,
+      `完成 ${siteStats.total_brands} 家专线机场（含 ${siteStats.featured_brands} 家优选主推）与 ${siteStats.total_plans} 个公开套餐的数据核验与资费单价核算。`,
+      `应用 0-100 综合指数与三梯队可靠性模型（第一梯队 ${siteStats.tier_counts.low} 家、第二梯队 ${siteStats.tier_counts.medium} 家、第三梯队 ${siteStats.tier_counts.high} 家），并按站点专属随机种子校准第 4~6 名与第 9 名以后排序。`,
+      `扩充至全站 ${posts.length + tutorials.length + clients.length + issues.length} 篇深度纯干货文章（含 ${posts.length} 篇深度专题、${tutorials.length} 篇入门教程、${clients.length} 篇客户端配置及 ${issues.length} 篇排障实战手册）。`,
+      `完成全站单文件静态网站地图（/sitemap.xml）与 /feed.xml 构建校验。`,
     ],
   },
 ];
@@ -63,7 +63,7 @@ const breadcrumbs = [
       数据更新日志（{site.default_year}）
     </h1>
     <p class="mt-2 text-sm text-[var(--text-secondary)]">
-      记录全站数据建档、算法口径变更与页面结构更新，便于配合风险规则中的“180 天资料时效检查”进行核验。
+      记录全站数据核验、算法口径变更与页面结构更新，便于配合风险规则中的“180 天资料时效检查”进行核验。
     </p>
   </section>
 

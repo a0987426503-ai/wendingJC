@@ -16,8 +16,8 @@ import { formatPerGb, formatYuan, getVariantConfig } from '../../lib/variants.ts
 const variant = getVariantConfig();
 const baseUrl = site.base_url.replace(/\/$/, '');
 
-const pageTitle = `机场横向对比中心 ${site.default_year}：${siteStats.total_brands} 家参数并排对照与 ${comparisonPairs.length} 组一对一 PK`;
-const pageDescription = `${site.default_year} 年 ${siteStats.total_brands} 家机场全量横向对比总表与 ${comparisonPairs.length} 组核心品牌一对一对比，覆盖入门月付、折合月均价、每 GB 单价、专线规格与风险梯队。`;
+const pageTitle = `2027 稳定机场推荐横向对比：${siteStats.total_brands} 家资费对照与 ${comparisonPairs.length} 组一对一深度 PK`;
+const pageDescription = `${site.default_year} 年稳定机场推荐与靠谱机场推荐全量横向对比：汇总 ${siteStats.total_brands} 家专线机场月付门槛、折合月均价、每 GB 单价、专线规格与可靠性梯队，并提供 ${comparisonPairs.length} 组一对一差异对比。`;
 
 const orderedPairs = [...comparisonPairs].sort((p1, p2) => {
   const p1HasTop = p1.brand_a_id === 'huanqiuti' || p1.brand_b_id === 'huanqiuti' ? 0 : 1;
@@ -40,7 +40,7 @@ const compareFaqs = [
   },
   {
     q: '对比表中出现“未公开”或“不适用”代表什么？',
-    a: '严格遵循诚实性原则：原始清单未披露节点数、设备数、退款政策等数据时统一填“未公开”；一次性不限时流量包不存在月均周期故月均价标为“不适用”。',
+    a: '严格遵循客观真实原则：暂未公开的节点数、设备并发限制或退换细则均如实提示以官网实时说明为准；一次性不限时流量包不存在按月均摊周期，故不适用月均价折算。',
   },
   {
     q: '只对比数字不测速还有参考价值吗？',
@@ -73,7 +73,7 @@ const jsonLdSchemas = [
 
 const breadcrumbs = [
   { name: '首页', href: '/' },
-  { name: '对比中心' },
+  { name: '横向对比中心' },
 ];
 
 const tierBadgeClass = {
@@ -109,7 +109,7 @@ const tierBadgeClass = {
   <!-- 1. 全量品牌对比表 -->
   <section id="cmp-all-table" class={variant.sectionSurfaceClass}>
     <h2 class="text-xl font-bold text-[var(--text-primary)]">
-      一、全量 {siteStats.total_brands} 家品牌横向对比表
+      一、{siteStats.total_brands} 家专线机场核心参数横向对比
     </h2>
     <div class="mt-4 overflow-x-auto">
       <table class="w-full border-collapse text-xs sm:text-sm">
@@ -176,7 +176,7 @@ const tierBadgeClass = {
   <!-- 2. 核心指标解读 -->
   <section id="cmp-indicators" class={variant.sectionSurfaceClass}>
     <h2 class="text-xl font-bold text-[var(--text-primary)]">
-      二、核心对比指标解读
+      二、四大关键选购指标解读
     </h2>
     <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs text-[var(--text-secondary)]">
       <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
@@ -209,7 +209,7 @@ const tierBadgeClass = {
   <!-- 3. 所有一对一对比页入口 -->
   <section id="cmp-pairs" class={variant.sectionSurfaceClass}>
     <h2 class="text-xl font-bold text-[var(--text-primary)]">
-      三、一对一对比专题入口（共 {comparisonPairs.length} 组）
+      三、{comparisonPairs.length} 组热门机场一对一深度对比
     </h2>
     <p class="mt-1 text-xs text-[var(--text-secondary)]">
       围绕 6 家主推品牌与其定价、定位最接近的对手自动配对，点击即可查看数据自动算出的逐项胜出结论。

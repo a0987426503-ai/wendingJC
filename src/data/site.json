@@ -3,7 +3,7 @@
   "persona": "protocol-benchmark",
   "shuffle_seed": 202701,
   "site_name": "2027稳定机场",
-  "site_tagline": "2027 跨境网络服务参数索引与透明对比",
+  "site_tagline": "2027 稳定高速专线机场推荐与多维透明评测指南",
   "domain": "2027wendingjichang.click",
   "base_url": "https://2027wendingjichang.click",
   "language": "zh-CN",
@@ -15,10 +15,10 @@
     "header_style": "single-bar",
     "footer_columns_order": ["categories", "featured", "trust"],
     "nav_dropdown_label": "更多资料",
-    "featured_banner_badge": "本站推荐",
-    "featured_banner_subtitle": "基于 2027 年公开套餐参数与低风险梯队规则筛选",
-    "conversion_box_heading": "还没选好？",
-    "conversion_box_subheading": "可先对比主推服务商与相近价位方案，或按排行榜与专题维度继续筛选",
+    "featured_banner_badge": "2027 本站优选推荐",
+    "featured_banner_subtitle": "综合 2027 年公开专线规格、资费门槛与第一梯队可靠性规则优选",
+    "conversion_box_heading": "还没选好适合的专线机场？",
+    "conversion_box_subheading": "可先对比本站优选推荐与同价位高性价比方案，或按多维榜单与场景专题继续筛选",
     "disclosure_heading": "数据中立性与商业推广披露"
   },
   "keyword_strategy": {
@@ -136,8 +136,8 @@
   "disclosure": {
     "neutrality_statement": "本站仅基于公开可核验的套餐定价、线路类型、协议规格与运营年份进行客观参数整理与量化计算，不代表任何服务商官方立场。",
     "affiliate_disclosure": "部分推荐链接包含推广标识，您通过本站链接购买可能会为本站带来佣金收益，但这不会影响参数指数计算规则，也不会为未公开字段虚构任何优势信息。",
-    "methodology_note": "本站所有页面统计数据（品牌数量、月均价、每 GB 单价、参数指数与风险梯队）均在构建期由数据层动态计算得出，不含主观测速结论。",
-    "no_fabrication_policy": "对于原始资料中未披露的节点数量、设备限制、客户端兼容列表、退款政策、AI/流媒体解锁及测速结果，本站统一如实标注为未知（unknown）或未实测（not_tested）。",
+    "methodology_note": "本站所有页面统计数据（品牌数量、月均价、每 GB 单价、参数指数与风险梯队）均在构建期由统一计算模型动态生成，不发布主观虚假测速。",
+    "no_fabrication_policy": "对于服务商暂未披露的节点数量、设备并发限制、客户端细则及实时解锁状态，本站统一如实引导以官网实时规则为准，绝不虚构任何优势参数。",
     "footer_disclaimer": "本站不提供服务，仅整理公开信息"
   }
 }

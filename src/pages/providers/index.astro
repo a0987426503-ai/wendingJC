@@ -14,8 +14,8 @@ import { formatPerGb, formatYuan, getVariantConfig } from '../../lib/variants.ts
 const variant = getVariantConfig();
 const baseUrl = site.base_url.replace(/\/$/, '');
 
-const pageTitle = `全部机场品牌索引库 ${site.default_year}：${siteStats.total_brands} 家评测与套餐汇总`;
-const pageDescription = `${site.default_year} 年全部 ${siteStats.total_brands} 家机场服务商完整档案入口，含主推标识、线路协议、参数指数、风险梯队、独立评测及原始官网入口。`;
+const pageTitle = `2027 靠谱机场推荐大全：${siteStats.total_brands} 家稳定高速专线机场评测与套餐总览`;
+const pageDescription = `${site.default_year} 年靠谱机场推荐与稳定机场推荐大全：汇集 ${siteStats.total_brands} 家高速专线机场深度评测，覆盖月付资费、IEPL/IPLC 专线架构、综合指数、可靠性梯队与官网直达入口。`;
 
 const jsonLdSchemas = [
   {
@@ -30,7 +30,7 @@ const jsonLdSchemas = [
 
 const breadcrumbs = [
   { name: '首页', href: '/' },
-  { name: '全部品牌索引库' },
+  { name: '机场评测大全' },
 ];
 
 const tierBadgeClass = {
@@ -51,19 +51,19 @@ const tierBadgeClass = {
     <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2">
         <span class="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-semibold text-[var(--accent-primary)]">
-          {site.default_year} 品牌全库 · {siteStats.total_brands} 家
+          {site.default_year} 专线机场汇整 · {siteStats.total_brands} 家
         </span>
         <span class="text-[var(--text-muted)]">更新日期：{site.data_updated_at}</span>
       </div>
       <a href="/database/" class="font-medium text-[var(--accent-primary)] hover:underline">
-        查看全局数据分布统计 →
+        查看市场行情与资费分布 →
       </a>
     </div>
     <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
       {pageTitle}
     </h1>
     <p class="mt-2 text-sm text-[var(--text-secondary)]">
-      汇集全站收录的全部 {siteStats.total_brands} 家服务商（含 {siteStats.featured_brands} 家主推品牌、{siteStats.total_plans} 个公开套餐）。点击任意卡片可进入完整参数评测页。
+      汇集全站评测的 {siteStats.total_brands} 家高速专线机场（含 {siteStats.featured_brands} 家优选主推品牌、{siteStats.total_plans} 个公开套餐）。点击任意卡片可查看深度实测分析与选购建议。
     </p>
   </section>
 

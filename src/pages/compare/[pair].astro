@@ -38,8 +38,8 @@ const b = metricB.brand;
 const variant = getVariantConfig();
 const baseUrl = site.base_url.replace(/\/$/, '');
 
-const pageTitle = `${a.name} vs ${b.name} 对比 ${site.default_year}：价格、每 GB 单价与专线参数谁更合适`;
-const pageDescription = `${site.default_year} 年 ${a.name} 与 ${b.name} 一对一客观参数对比：自动核算月付价格差、每 GB 单价差、协议差异、成立年份与不限时流量包支持情况。`;
+const pageTitle = `${a.name} vs ${b.name} 哪家好（${site.default_year} 机场推荐对比）：资费门槛、每 GB 单价与专线对比`;
+const pageDescription = `${site.default_year} 年 ${a.name} 与 ${b.name} 稳定机场一对一深度对比：实时核算月付价格差、每 GB 单价差、协议支持、运营年限与不限时流量包差异。`;
 
 // Dynamic diff summary calculations
 const aPrimaryPrice = metricA.primary_monthly_plan?.price ?? null;
@@ -338,9 +338,9 @@ const otherPairs = comparisonPairs.filter((p) => p.slug !== pair.slug).slice(0, 
         </thead>
         <tbody class="divide-y divide-[var(--border-subtle)]">
           <tr>
-            <th class="bg-[var(--bg-subtle)] px-3 py-2.5 text-left font-medium text-[var(--text-secondary)]">是否主推 / 站内排名</th>
-            <td class="px-3 py-2.5">{a.featured ? `主推 #${a.featured_order}` : `收录 #${a.rank}`}</td>
-            <td class="px-3 py-2.5">{b.featured ? `主推 #${b.featured_order}` : `收录 #${b.rank}`}</td>
+            <th class="bg-[var(--bg-subtle)] px-3 py-2.5 text-left font-medium text-[var(--text-secondary)]">站内推荐位次</th>
+            <td class="px-3 py-2.5">{a.featured ? `优选推荐 #${metricA.display_rank}` : `综合位次 #${metricA.display_rank}`}</td>
+            <td class="px-3 py-2.5">{b.featured ? `优选推荐 #${metricB.display_rank}` : `综合位次 #${metricB.display_rank}`}</td>
           </tr>
           <tr>
             <th class="bg-[var(--bg-subtle)] px-3 py-2.5 text-left font-medium text-[var(--text-secondary)]">参数指数（0-100）</th>
@@ -473,7 +473,7 @@ const otherPairs = comparisonPairs.filter((p) => p.slug !== pair.slug).slice(0, 
       <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
         <strong class="text-sm text-[var(--text-primary)]">4. 稳妥购入流程建议</strong>
         <p class="mt-1.5">
-          由于双方设备数、退款政策与测速均未在公开清单披露，建议选定一家先付 1 个月周期，覆盖本地晚高峰实测一周后再决定是否续费或年付。
+          由于设备并发限制、售后退换细则与本地测速表现因人而异且需在官网确认，建议选定一家先付 1 个月周期，覆盖本地晚高峰实测一周后再决定是否续费或年付。
         </p>
       </div>
     </div>

@@ -62,11 +62,11 @@ export function buildTopicEvaluation(topicSlug: string): TopicEvaluationConfig {
     }
 
     case 'annual': {
-      filterLabel = '含年付特惠包 ≤ 120 元/年';
+      filterLabel = '含年付特惠套餐（120 元/年以内）';
       realDemand =
-        '已通过月付确认网络环境适配的用户，通常希望通过年付锁定 10 元/月以内的保活成本，但必须警惕把“整年总量套餐”误当成“每月重置”。';
-      inclusionRule = '公开套餐中包含 period = year 且年付标价 ≤ 120 元的档位。';
-      exclusionRule = '淘汰仅提供月付或未公开年付方案的品牌。';
+        '已通过月付确认网络环境适配的用户，通常希望通过年付锁定每月 10 元以内的长期保活成本，但需注意区分“整年固定总量”与“按月重置”。';
+      inclusionRule = '公开资费中包含按年计费且标价不超过 120 元的套餐档位。';
+      exclusionRule = '过滤仅提供月付或暂未公开年付方案的服务商。';
       matches = allMetrics
         .filter((m) => m.plans.some((p) => p.period === 'year' && p.price <= 120))
         .sort(
@@ -87,11 +87,11 @@ export function buildTopicEvaluation(topicSlug: string): TopicEvaluationConfig {
     }
 
     case 'non-expiring': {
-      filterLabel = '包含一次性不限时按量流量包（non_expiring）';
+      filterLabel = '提供一次性不限时按量流量包';
       realDemand =
         '低频查阅资料、出差备用或已有主力机场的用户，按月续费容易造成流量月底清零浪费，因此需要购买一次长期有效的不限时流量包。';
-      inclusionRule = '套餐库中明确包含 data_period = non_expiring 的一次性流量包。';
-      exclusionRule = '淘汰仅提供按月或按年周期重置套餐的品牌。';
+      inclusionRule = '资费体系中明确提供一次性不限时按量计费流量包。';
+      exclusionRule = '过滤仅支持按月或按年周期重置套餐的服务商。';
       matches = allMetrics
         .filter((m) => m.has_non_expiring_plan)
         .sort((a, b) => {
@@ -110,8 +110,8 @@ export function buildTopicEvaluation(topicSlug: string): TopicEvaluationConfig {
       filterLabel = '公开标明 IEPL / IPLC / BGP 专线架构';
       realDemand =
         '关注跨境晚高峰连续性与低抖动体验的用户，希望避开未披露传输路径的直连节点，优先筛选公开采用 IEPL 或 IPLC 专线架构的服务商。';
-      inclusionRule = 'line_category 为 dedicated（IEPL/IPLC）或 dedicated_bgp（专线+BGP多线）。';
-      exclusionRule = '淘汰线路未公开（unknown）或仅普通直连/中转品牌。';
+      inclusionRule = '明确标注 IEPL / IPLC 专线或 BGP 多线跨境专线架构。';
+      exclusionRule = '过滤线路架构暂未公开或仅普通公网直连/中转的服务商。';
       matches = allMetrics
         .filter(
           (m) =>
@@ -128,8 +128,8 @@ export function buildTopicEvaluation(topicSlug: string): TopicEvaluationConfig {
       filterLabel = '含 ≥ 300GB/月 大流量月付档位';
       realDemand =
         '多设备协同办公、高频视频会议、云端数据集同步或重度流媒体用户，常规 60~150GB 月付很快见底，需要 300GB 以上且每 GB 单价受控的高配套餐。';
-      inclusionRule = '包含 data_period = per_month 且 data_gb ≥ 300 的月付档位。';
-      exclusionRule = '淘汰最高月付配额低于 300GB 或未公开套餐的品牌。';
+      inclusionRule = '提供按月重置且单月可用流量达 300GB 及以上的月付档位。';
+      exclusionRule = '过滤最高月付配额低于 300GB 或暂未公开资费的服务商。';
       matches = allMetrics
         .filter((m) =>
           m.plans.some((p) => p.data_period === 'per_month' && p.data_gb >= 300),
@@ -153,8 +153,8 @@ export function buildTopicEvaluation(topicSlug: string): TopicEvaluationConfig {
       filterLabel = '公开支持 Trojan 协议';
       realDemand =
         '部分 Surge、Quantumult X 或习惯传统 Trojan 规则配置的用户，希望服务商原生提供 Trojan 节点而无需额外折腾核心转换。';
-      inclusionRule = 'protocols 数组中包含 Trojan 的服务商。';
-      exclusionRule = '淘汰仅单一 VLESS 或协议未公开的品牌。';
+      inclusionRule = '支持协议列表中明确包含 Trojan 协议的服务商。';
+      exclusionRule = '过滤仅支持单一 VLESS 或协议细节暂未公开的服务商。';
       matches = allMetrics
         .filter((m) => m.brand.protocols.includes('Trojan'))
         .sort(sortDefault);
@@ -167,12 +167,13 @@ export function buildTopicEvaluation(topicSlug: string): TopicEvaluationConfig {
       filterLabel = `成立满 2 年及以上（${site.default_year - 2} 年及更早上线）`;
       realDemand =
         '对稳定性与持续履约记录敏感的用户，优先剔除上线不满 1 年或成立年份未公开的品牌，从具备 2 年以上公开记录的梯队中筛选。';
-      inclusionRule = `operating_years ≥ 2（launched_year ≤ ${site.default_year - 2}）。`;
-      exclusionRule = '淘汰成立不满 1 年（2027 年新上线）或年份未公开的品牌。';
+      inclusionRule = `截至 ${site.default_year} 年已持续运营满 2 年及以上（${site.default_year - 2} 年及更早上线）。`;
+      exclusionRule = `过滤成立不满 1 年（${site.default_year} 年新上线）或上线年份暂未披露的服务商。`;
       matches = allMetrics
         .filter((m) => m.operating_years !== null && m.operating_years >= 2)
         .sort(
           (a, b) =>
+            pinHuanqiutiFirst(a, b) ||
             (b.operating_years ?? 0) - (a.operating_years ?? 0) ||
             sortDefault(a, b),
         );
@@ -185,8 +186,8 @@ export function buildTopicEvaluation(topicSlug: string): TopicEvaluationConfig {
       filterLabel = '月付起步 ≤ 15 元 或 含一次性不限时流量包';
       realDemand =
         '主用线路遇到本地运营商临时波动或节点维护时，准备一条 15 元以内小包或不过期流量包作为“主力+备用”容灾方案最为省心。';
-      inclusionRule = '满足“主推月付 ≤ 15 元”或“提供 non_expiring 不限时流量包”任意一项。';
-      exclusionRule = '淘汰起步门槛高于 15 元且无不限时流量包的品牌。';
+      inclusionRule = '满足“主推月付 ≤ 15 元”或“提供一次性不限时流量包”任意一项。';
+      exclusionRule = '过滤起步门槛高于 15 元且无不限时流量包的服务商。';
       matches = allMetrics
         .filter(
           (m) =>
@@ -218,7 +219,7 @@ export function buildTopicEvaluation(topicSlug: string): TopicEvaluationConfig {
       note: '首月支出可控，适合验证本地网络可用性',
     },
     {
-      label: '第一梯队（low 风险优先）',
+      label: '第一梯队（低风险优先）',
       recommended: matches.filter((m) => m.risk.tier === 'low').slice(0, 3),
       note: '满足成立 ≥ 2 年与专线已公开条件',
     },
@@ -241,7 +242,7 @@ export function buildTopicEvaluation(topicSlug: string): TopicEvaluationConfig {
       a: `不代表。本站不采集也不编造主观节点测速，排名依据主推顺位、参数指数（满分 100）及对应价格/单价指标计算，建议购前优先选用月付档亲自测试晚高峰表现。`,
     },
     {
-      q: '命中清单里的优惠码如何使用？',
+      q: '推荐列表里的优惠码如何使用？',
       a: '点击任意品牌“前往官网”按钮进入原始推广地址（已保留 # Hash 参数），结账时按原样大小写填入对应优惠码；若标示暂无公开优惠码则按页面标价结算。',
     },
   ];

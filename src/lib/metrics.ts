@@ -23,14 +23,18 @@ const MS_PER_DAY = 86_400_000;
 const STALE_DAYS_THRESHOLD = 180;
 export const LARGE_DATA_THRESHOLD_GB = 200;
 export const PINNED_TOP_BRAND_ID = 'huanqiuti';
-export const FIXED_TOP_EIGHT_IDS = [
+export const FIXED_TOP_THREE_IDS = [
   'huanqiuti',
   'dalaoyun',
   'yunjixiexian',
+] as const;
+export const SHUFFLED_MID_FEATURED_IDS = [
   'shenxingjiasu',
   'liulianyuan',
   'shandianshu',
-  'guangnianti',
+] as const;
+export const FIXED_SEVEN_EIGHT_IDS = [
+  'jilian',
   'guangsuyun',
 ] as const;
 
@@ -47,32 +51,51 @@ export function createSeededRng(seed: number): () => number {
   };
 }
 
+function deterministicShuffle<T>(items: readonly T[], seed: number): T[] {
+  const result = [...items];
+  const rng = createSeededRng(seed);
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
 /**
- * Keeps ranks 1-8 in fixed order and deterministically shuffles rank 9+ using site.shuffle_seed.
+ * Enforces fixed ranks #1-#3 (huanqiuti, dalaoyun, yunjixiexian), deterministically
+ * shuffles #4-#6 (shenxingjiasu, liulianyuan, shandianshu) via shuffle_seed, fixes
+ * #7-#8 (jilian, guangsuyun), and deterministically shuffles #9+ (including guangnianti).
  */
 export function orderBrandsWithSeed(
   brands: readonly Brand[],
   shuffleSeed: number,
 ): Brand[] {
-  const fixedRankMap = new Map<string, number>(
-    FIXED_TOP_EIGHT_IDS.map((id, idx) => [id, idx]),
+  const byId = new Map<string, Brand>(brands.map((b) => [b.id, b]));
+  const excludedIds = new Set<string>([
+    ...FIXED_TOP_THREE_IDS,
+    ...SHUFFLED_MID_FEATURED_IDS,
+    ...FIXED_SEVEN_EIGHT_IDS,
+  ]);
+
+  const topThree = FIXED_TOP_THREE_IDS.map((id) => byId.get(id)).filter(
+    (b): b is Brand => b !== undefined,
   );
 
-  const topEight = brands
-    .filter((b) => fixedRankMap.has(b.id))
-    .sort((a, b) => (fixedRankMap.get(a.id) ?? 99) - (fixedRankMap.get(b.id) ?? 99));
+  const midBase = SHUFFLED_MID_FEATURED_IDS.map((id) => byId.get(id)).filter(
+    (b): b is Brand => b !== undefined,
+  );
+  const midShuffled = deterministicShuffle(midBase, shuffleSeed ^ 0x9e3779b9);
 
-  const tail = brands
-    .filter((b) => !fixedRankMap.has(b.id))
-    .sort((a, b) => a.rank - b.rank);
+  const sevenEight = FIXED_SEVEN_EIGHT_IDS.map((id) => byId.get(id)).filter(
+    (b): b is Brand => b !== undefined,
+  );
 
-  const rng = createSeededRng(shuffleSeed);
-  for (let i = tail.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(rng() * (i + 1));
-    [tail[i], tail[j]] = [tail[j], tail[i]];
-  }
+  const tailBase = brands
+    .filter((b) => !excludedIds.has(b.id))
+    .sort((a, b) => a.id.localeCompare(b.id));
+  const tailShuffled = deterministicShuffle(tailBase, shuffleSeed);
 
-  return [...topEight, ...tail];
+  return [...topThree, ...midShuffled, ...sevenEight, ...tailShuffled];
 }
 
 /**
@@ -452,23 +475,31 @@ export function evaluateAllBrands(
   }
 
   const orderedBrands = orderBrandsWithSeed(brands, site.shuffle_seed);
-  return orderedBrands.map((brand, idx) => ({
-    ...evaluateBrandMetrics(
-      brand,
-      plansByBrand.get(brand.id) ?? [],
-      site,
-      asOfDate,
-    ),
-    display_rank: idx + 1,
-  }));
+  return orderedBrands.map((brand, idx) => {
+    const displayRank = idx + 1;
+    const syncedBrand: Brand = {
+      ...brand,
+      rank: displayRank,
+      featured_order: brand.featured ? displayRank : null,
+    };
+    return {
+      ...evaluateBrandMetrics(
+        syncedBrand,
+        plansByBrand.get(brand.id) ?? [],
+        site,
+        asOfDate,
+      ),
+      display_rank: displayRank,
+    };
+  });
 }
 
 function compareFeaturedTieBreaker(a: BrandMetrics, b: BrandMetrics): number {
   const pinned = pinHuanqiutiFirst(a, b);
   if (pinned !== 0) return pinned;
-  const aFeat = a.brand.featured_order ?? Number.MAX_SAFE_INTEGER;
-  const bFeat = b.brand.featured_order ?? Number.MAX_SAFE_INTEGER;
-  if (aFeat !== bFeat) return aFeat - bFeat;
+  if (a.brand.featured !== b.brand.featured) {
+    return a.brand.featured ? -1 : 1;
+  }
   return a.display_rank - b.display_rank;
 }
 
@@ -723,11 +754,7 @@ export function generateComparisonPairs(
 
   const featuredAnchors = allMetrics
     .filter((m) => m.brand.featured)
-    .sort(
-      (a, b) =>
-        (a.brand.featured_order ?? Number.MAX_SAFE_INTEGER) -
-        (b.brand.featured_order ?? Number.MAX_SAFE_INTEGER),
-    );
+    .sort((a, b) => a.display_rank - b.display_rank);
 
   const validCompetitors = allMetrics.filter(
     (m) => m.primary_monthly_plan !== null && m.brand.line_category !== 'unknown',

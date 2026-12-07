@@ -2,7 +2,7 @@
   {
     "id": "issue-subscription-update-failed",
     "slug": "subscription-update-failed",
-    "title": "订阅链接无法更新或拉取超时排查指南",
+    "title": "2027 机场订阅无法更新与拉取超时排障实战指南",
     "category": "订阅异常",
     "summary": "排查代理客户端未关闭全局代理拉取、订阅格式不匹配或本地 DNS 污染导致的更新失败问题。",
     "updated_at": "2027-01-01"
@@ -10,7 +10,7 @@
   {
     "id": "issue-vless-client-compatibility",
     "slug": "vless-client-compatibility",
-    "title": "VLESS 协议节点在旧版客户端不显示原因说明",
+    "title": "2027 VLESS 节点在旧版客户端不显示原因与内核升级指南",
     "category": "协议兼容",
     "summary": "说明旧版 Clash 内核不支持 VLESS 的常见情况，以及迁移至 Clash Verge Rev（Mihomo）或 v2rayN 的步骤。",
     "updated_at": "2027-01-01"
@@ -18,7 +18,7 @@
   {
     "id": "issue-system-time-sync",
     "slug": "system-time-sync",
-    "title": "系统时间偏差导致 TLS / Trojan / VLESS 握手失败",
+    "title": "2027 系统时间偏差导致 TLS/Trojan/VLESS 握手失败修复教程",
     "category": "连接故障",
     "summary": "本地设备时钟误差超过 90 秒时容易引发协议校验失败，介绍 Windows/macOS/移动端的校准方法。",
     "updated_at": "2027-01-01"
@@ -26,7 +26,7 @@
   {
     "id": "issue-tun-dns-leak",
     "slug": "tun-dns-leak",
-    "title": "开启系统代理后部分应用仍走直连或 DNS 异常排查",
+    "title": "2027 开启代理后部分应用走直连与 DNS 泄漏排障实战手册",
     "category": "分流设置",
     "summary": "对比浏览器系统代理与 TUN 虚拟网卡模式差异，解决桌面终端或部分客户端不走代理的问题。",
     "updated_at": "2027-01-01"

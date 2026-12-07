@@ -43,16 +43,10 @@ export const metricsByBrandId = new Map<string, BrandMetrics>(
 export const brandBySlug = new Map<string, Brand>(
   brands.map((b) => [b.slug, b]),
 );
-export const featuredBrands: Brand[] = brands
-  .filter((b) => b.featured)
-  .sort(
-    (a, b) =>
-      (a.featured_order ?? Number.MAX_SAFE_INTEGER) -
-      (b.featured_order ?? Number.MAX_SAFE_INTEGER),
-  );
-export const featuredMetrics: BrandMetrics[] = featuredBrands
-  .map((b) => metricsByBrandId.get(b.id))
-  .filter((m): m is BrandMetrics => m !== undefined);
+export const featuredMetrics: BrandMetrics[] = allMetrics
+  .filter((m) => m.brand.featured)
+  .sort((a, b) => a.display_rank - b.display_rank);
+export const featuredBrands: Brand[] = featuredMetrics.map((m) => m.brand);
 
 export const rankingBoards: RankingBoard[] = buildRankingBoards(allMetrics);
 export const comparisonPairs: ComparisonPair[] = generateComparisonPairs(allMetrics);

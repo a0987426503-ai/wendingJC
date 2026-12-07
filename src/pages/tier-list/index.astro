@@ -10,8 +10,8 @@ import { formatPerGb, formatYuan, getVariantConfig } from '../../lib/variants.ts
 const variant = getVariantConfig();
 const baseUrl = site.base_url.replace(/\/$/, '');
 
-const pageTitle = `风险梯队榜 ${site.default_year}：${siteStats.total_brands} 家服务商三梯队分级评估`;
-const pageDescription = `${site.default_year} 年基于成立年限、线路透明度、公开来源数量与时效性的风险梯队划分：第一梯队 ${siteStats.tier_counts.low} 家、第二梯队 ${siteStats.tier_counts.medium} 家、第三梯队 ${siteStats.tier_counts.high} 家。`;
+const pageTitle = `2027 靠谱老牌机场梯队榜：${siteStats.total_brands} 家稳定机场三梯队可靠性分级`;
+const pageDescription = `${site.default_year} 年靠谱机场与老牌机场推荐三梯队可靠性分级：综合运营年限、专线架构透明度与公开来源完整度，划分第一梯队 ${siteStats.tier_counts.low} 家、第二梯队 ${siteStats.tier_counts.medium} 家、第三梯队 ${siteStats.tier_counts.high} 家。`;
 
 const sortInTier = (a: (typeof allMetrics)[number], b: (typeof allMetrics)[number]) =>
   pinHuanqiutiFirst(a, b) ||
@@ -22,23 +22,23 @@ const sortInTier = (a: (typeof allMetrics)[number], b: (typeof allMetrics)[numbe
 const tiers = [
   {
     key: 'low' as const,
-    name: '第一梯队（low · 累计扣分 0~1）',
+    name: '第一梯队（低风险优选 · 累计扣分 0~1）',
     badgeClass: 'bg-[var(--tier-low-bg)] text-[var(--tier-low-text)]',
     summary: '成立满 2 年且已公开专线/BGP 线路，风险扣分仅来自单一公开来源（-1）。',
     items: allMetrics.filter((m) => m.risk.tier === 'low').sort(sortInTier),
   },
   {
     key: 'medium' as const,
-    name: '第二梯队（medium · 累计扣分 2~3）',
+    name: '第二梯队（中等关注 · 累计扣分 2~3）',
     badgeClass: 'bg-[var(--tier-medium-bg)] text-[var(--tier-medium-text)]',
     summary: `虽然已公开专线架构与套餐，但成立不满 1 年（${site.default_year} 年上线，扣 2 分）且单一来源（扣 1 分），建议仅短周期月付观察。`,
     items: allMetrics.filter((m) => m.risk.tier === 'medium').sort(sortInTier),
   },
   {
     key: 'high' as const,
-    name: '第三梯队（high · 累计扣分 ≥4）',
+    name: '第三梯队（审慎观察 · 累计扣分 ≥4）',
     badgeClass: 'bg-[var(--tier-high-bg)] text-[var(--tier-high-text)]',
-    summary: '同时存在上线年份未公开（-2）、线路未公开（-2）与单一来源（-1），信息严重缺失，建议规避大额或长期下单。',
+    summary: '同时存在上线年份暂未披露（-2）、线路暂未披露（-2）与单一来源（-1），信息透明度偏低，建议规避大额或长期下单。',
     items: allMetrics.filter((m) => m.risk.tier === 'high').sort(sortInTier),
   },
 ];
@@ -56,7 +56,7 @@ const jsonLdSchemas = [
 
 const breadcrumbs = [
   { name: '首页', href: '/' },
-  { name: '风险梯队榜' },
+  { name: '可靠性梯队榜' },
 ];
 ---
 

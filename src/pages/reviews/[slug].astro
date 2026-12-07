@@ -32,9 +32,12 @@ const variant = getVariantConfig();
 const baseUrl = site.base_url.replace(/\/$/, '');
 
 const startPriceLabel =
-  brand.min_monthly_price !== null ? `${brand.min_monthly_price}元起` : '套餐价格未公开';
-const h1Title = `${brand.name}评测 ${site.default_year}：${startPriceLabel}、${brand.line_type_raw}线路与选购注意`;
-const pageDescription = `${site.default_year} 年 ${brand.name} 参数评测：${brand.plans_summary}，${brand.line_type_raw} 线路与 ${brand.protocols_raw} 协议，参数指数 ${spec_score.total}/100，风险等级 ${risk.tier_label}。`;
+  brand.min_monthly_price !== null ? `${brand.min_monthly_price}元起` : '资费待官网核实';
+const h1Title =
+  brand.id === 'huanqiuti'
+    ? `${brand.name} ${site.default_year} 深度评测（#1 首选推荐）：${startPriceLabel}、${brand.line_type_raw} 专线体验与套餐解析`
+    : `${brand.name} 评测 ${site.default_year}（${brand.line_type_raw} 专线）：${startPriceLabel}资费、协议支持与选购建议`;
+const pageDescription = `${site.default_year} 年 ${brand.name} 稳定机场深度评测：${brand.plans_summary}，采用 ${brand.line_type_raw} 专线与 ${brand.protocols_raw} 协议，综合指数 ${spec_score.total}/100，可靠性评级${risk.tier_label}。`;
 
 const primaryPlan = metric.primary_monthly_plan;
 const annualPlan = plans.find((p) => p.period === 'year') ?? null;
@@ -173,8 +176,8 @@ const tocItems: TocItem[] = [
 
 const reviewFaqs = [
   {
-    q: `${brand.name} 在 ${site.default_year} 年属于什么风险梯队？`,
-    a: `按本站构建期规则，${brand.name} 风险评估为${risk.tier_label}（${risk.tier}，累计扣 ${risk.deduction_points} 分），原因包括：${risk.reasons.map((r) => r.label).join('；') || '无扣分项'}。`,
+    q: `${brand.name} 在 ${site.default_year} 年属于什么可靠性梯队？`,
+    a: `按本站公开透明度与运营年限规则，${brand.name} 可靠性评级为${risk.tier_label}（累计扣 ${risk.deduction_points} 分），核验明细：${risk.reasons.map((r) => r.label).join('；') || '无扣分项'}。`,
   },
   {
     q: `${brand.name} 支持哪些客户端、同时在线设备怎么算？`,
@@ -237,7 +240,7 @@ const jsonLdSchemas: Record<string, unknown>[] = [
 
 const breadcrumbs = [
   { name: '首页', href: '/' },
-  { name: '全部评测', href: '/providers/' },
+  { name: '机场评测大全', href: '/providers/' },
   { name: `${brand.name}评测` },
 ];
 ---
@@ -260,7 +263,7 @@ const breadcrumbs = [
         </span>
       )}
       <span class={`rounded-full px-2.5 py-0.5 font-medium ${tierBadgeClass[risk.tier]}`}>
-        {risk.tier_label}（{risk.tier}）
+        {risk.tier_label}
       </span>
       <span class="text-[var(--text-muted)]">数据更新：{brand.data_updated_at}</span>
     </div>
@@ -360,7 +363,7 @@ const breadcrumbs = [
   <section id="rev-specs" class={variant.sectionSurfaceClass}>
     <h2 class="text-xl font-bold text-[var(--text-primary)]">二、关键参数表</h2>
     <p class="mt-1 text-xs text-[var(--text-muted)]">
-      所有条目均据实核验整理；清单未逐项列明的运营细节均指引至官网实时规则，不作主观编造。
+      所有条目均据实核验整理；暂未逐项列明的运营细节均指引至官网实时规则，不作主观编造。
     </p>
     <div class="mt-3 overflow-x-auto">
       <table class="w-full border-collapse text-sm">
@@ -435,7 +438,7 @@ const breadcrumbs = [
       <p>
         <strong class="text-[var(--text-primary)]">协议支持（{brand.protocols_raw}）：</strong>
         {brand.protocols.length === 0
-          ? '暂未公开协议清单，购前需先向官网确认订阅兼容的客户端内核。'
+          ? '暂未公开协议细节，购前需先向官网确认订阅兼容的客户端内核。'
           : `公开支持 ${brand.protocols.join('、')} 协议。${brand.protocols.includes('VLESS') ? '使用 VLESS 协议需确保客户端采用 Clash.Meta（Mihomo）、Shadowrocket、v2rayN（Xray/sing-box）或 Hiddify 等现代内核。' : ''}${brand.protocols.includes('Trojan') ? '支持 Trojan 协议便于在 Surge、Quantumult X、Clash 等多平台直接兼容。' : ''}`}
       </p>
     </div>
@@ -647,7 +650,7 @@ const breadcrumbs = [
         </div>
       ) : (
         <p class="text-xs text-[var(--text-muted)]">
-          {brand.name} 在当前公开数据中未提供优惠码（<code>promo_code: null</code>），本站不编造任何折扣券。
+          {brand.name} 当前暂未推出公开优惠码，下单结算请以官网页面实时活动标价为准。
         </p>
       )}
 
@@ -665,7 +668,7 @@ const breadcrumbs = [
         </div>
       ) : (
         <p class="text-xs text-[var(--text-muted)]">
-          当前单一来源建档内未检测到相互冲突的字段记录；因尚未采集本地实测测速截图，本页面不设置任何测速曲线或跑分区域。
+          当前公开核验资料内未发现相互冲突的参数记录；因未部署全网自动化监测探针，本页面不设置主观测速跑分图表。
         </p>
       )}
     </div>

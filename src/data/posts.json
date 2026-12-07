@@ -2,34 +2,33 @@
   {
     "id": "post-clash-airport-guide-2027",
     "slug": "clash-airport-guide-2027",
-    "title": "Clash 机场推荐：2027 年适合 Clash 使用的稳定机场整理",
+    "title": "Clash 机场推荐 2027：Mihomo 内核兼容性、专线筛选与规则分流实战",
     "keyword_level": 3,
     "category": "客户端指南",
     "target_keywords": [
       "Clash 机场推荐",
       "Clash 订阅机场推荐",
       "Clash 节点推荐",
-      "Clash 科学上网机场",
       "Clash Verge 机场推荐",
       "Clash Meta 机场推荐",
       "稳定机场推荐",
       "机场推荐 2027"
     ],
-    "status": "planned",
+    "status": "published",
     "summary": "围绕 2027 年 Clash Verge Rev 与 Mihomo（Clash Meta）内核的协议兼容性（VLESS / Trojan）、专线架构筛选口径与规则分流实战要点进行系统整理。",
     "key_questions": [
       "支持 VLESS 与 Trojan 的订阅在 Clash Meta 与旧版 Clash 内核上的兼容差异是什么？",
       "在 2027 机场推荐与稳定机场推荐筛选中，如何判断专线架构与客户端规则的适配度？",
       "导入 Clash 订阅前后如何核验分流策略、DNS 解析与 TUN 模式？"
     ],
-    "related_client_slugs": ["clash-verge"],
+    "related_client_slugs": ["clash-verge", "stash"],
     "related_brand_ids": [],
     "updated_at": "2027-01-01"
   },
   {
     "id": "post-shadowrocket-airport-guide-2027",
     "slug": "shadowrocket-airport-guide-2027",
-    "title": "Shadowrocket 机场推荐：小火箭用户怎么选择机场订阅",
+    "title": "Shadowrocket 机场推荐 2027：小火箭订阅配置与移动端节流指南",
     "keyword_level": 3,
     "category": "客户端指南",
     "target_keywords": [
@@ -40,21 +39,21 @@
       "手机梯子推荐",
       "好用机场推荐"
     ],
-    "status": "planned",
+    "status": "published",
     "summary": "面向 iOS 与 Apple Silicon 移动端小火箭用户，解析协议识别、订阅自动更新、按量计费与周期重置模式的选择逻辑及移动端节流技巧。",
     "key_questions": [
       "Shadowrocket 对 VLESS、Trojan 等现代传输协议的支持注意事项有哪些？",
       "轻量移动端用户更适合短期月付试错还是不限时按量计费方案？",
       "如何在 iOS 端设置规则分流，避免国内应用或后台更新浪费跨境配额？"
     ],
-    "related_client_slugs": ["shadowrocket"],
+    "related_client_slugs": ["shadowrocket", "stash"],
     "related_brand_ids": [],
     "updated_at": "2027-01-01"
   },
   {
     "id": "post-v2rayn-airport-guide-2027",
     "slug": "v2rayn-airport-guide-2027",
-    "title": "v2rayN 机场推荐：Windows 用户适合用哪些机场服务",
+    "title": "v2rayN 机场推荐 2027：Windows 多内核调度与高速专线选购指南",
     "keyword_level": 3,
     "category": "客户端指南",
     "target_keywords": [
@@ -64,23 +63,23 @@
       "高速机场推荐",
       "靠谱机场推荐"
     ],
-    "status": "planned",
+    "status": "published",
     "summary": "针对 Windows 桌面端多任务办公、终端 CLI 与高频并发场景，整理 v2rayN 多内核切换（Xray-core / sing-box）、TUN 虚拟网卡配置与专线选型标准。",
     "key_questions": [
       "v2rayN 调度 Xray-core 与 sing-box 内核时如何匹配不同协议订阅？",
       "桌面端高负载办公与终端代理场景下，系统代理与 TUN 模式该如何取舍？",
       "如何通过短周期试错验证本地宽带运营商在晚高峰下的兼容性？"
     ],
-    "related_client_slugs": ["v2rayn"],
+    "related_client_slugs": ["v2rayn", "sing-box"],
     "related_brand_ids": [],
     "updated_at": "2027-01-01"
   },
   {
     "id": "post-iplc-iepl-transit-difference-2027",
     "slug": "iplc-iepl-transit-difference",
-    "title": "专线机场推荐：IPLC、IEPL、中转线路有什么区别？",
+    "title": "专线机场推荐 2027：IPLC、IEPL、BGP 多线与公网中转深度对比",
     "keyword_level": 5,
-    "category": "线路与技术",
+    "category": "选购指南",
     "target_keywords": [
       "专线机场推荐",
       "中转机场推荐",
@@ -89,7 +88,7 @@
       "低延迟机场推荐",
       "晚高峰稳定机场"
     ],
-    "status": "planned",
+    "status": "published",
     "summary": "从跨境传输层架构、境内 BGP 多线入口调度、晚高峰拥塞抗性与透明度风险维度，系统对比 IPLC、IEPL、BGP 专线与普通公网中转/直连的技术差异。",
     "key_questions": [
       "IPLC 与 IEPL 在跨境内网专线传输层面上有何结构区别？",
@@ -103,9 +102,9 @@
   {
     "id": "post-chatgpt-ai-airport-guide-2027",
     "slug": "chatgpt-ai-airport-guide",
-    "title": "ChatGPT 机场推荐：哪些机场更适合访问 AI 工具？",
+    "title": "ChatGPT 机场推荐 2027：AI 工具稳定访问与出口 IP 策略组实战",
     "keyword_level": 5,
-    "category": "AI 与合规场景",
+    "category": "选购指南",
     "target_keywords": [
       "ChatGPT 机场推荐",
       "晚高峰稳定机场",
@@ -113,7 +112,7 @@
       "2027 机场推荐",
       "老牌机场推荐"
     ],
-    "status": "planned",
+    "status": "published",
     "summary": "梳理访问 ChatGPT、Claude、Gemini 等 AI 工具时对出口 IP 洁净度、ASN 类型、固定地区策略组与晚高峰低抖动连接的技术要求，并给出合规自测流程。",
     "key_questions": [
       "为何在缺少实时探针数据前不应轻信任何永久 AI 解锁宣传？",
@@ -127,9 +126,9 @@
   {
     "id": "post-streaming-netflix-disney-guide-2027",
     "slug": "streaming-netflix-disney-guide",
-    "title": "流媒体解锁机场推荐：Netflix、Disney+ 解锁怎么选？",
+    "title": "流媒体解锁机场推荐 2027：Netflix、Disney+ 与 TikTok 流量规划指南",
     "keyword_level": 5,
-    "category": "流媒体专题",
+    "category": "选购指南",
     "target_keywords": [
       "流媒体解锁机场推荐",
       "TikTok 机场推荐",
@@ -137,7 +136,7 @@
       "稳定梯子推荐",
       "机场推荐"
     ],
-    "status": "planned",
+    "status": "published",
     "summary": "拆解流媒体与 TikTok 场景下的视频码率消耗特征、DNS 解锁与原生 IP 差异、分流直连优化技巧以及未实测解锁状态的客观核验方法。",
     "key_questions": [
       "1080p 与 4K 高清流媒体每小时的通用带宽消耗分别处于什么水平？",
@@ -145,6 +144,30 @@
       "由于流媒体解锁状态随出口 IP 动态变化，购买前应如何通过最短周期自测？"
     ],
     "related_client_slugs": ["clash-verge", "shadowrocket", "stash"],
+    "related_brand_ids": [],
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "post-advanced-routing-protocol-tuning-2027",
+    "slug": "advanced-routing-protocol-tuning-2027",
+    "title": "2027 进阶分流与协议调优实战：GEO 规则库、DNS 防泄漏与连接复用",
+    "keyword_level": 5,
+    "category": "进阶分流与协议调优",
+    "target_keywords": [
+      "稳定机场推荐",
+      "高速机场推荐",
+      "低延迟机场推荐",
+      "科学上网软件推荐",
+      "2027 机场推荐"
+    ],
+    "status": "published",
+    "summary": "深入讲解代理客户端的 GEOIP/GEOSITE 规则编排、Fake-IP 与 Redir-Host 机制权衡、DNS 防污染配置以及 VLESS/Trojan 长连接调优细节。",
+    "key_questions": [
+      "Fake-IP 与 Redir-Host 两种 DNS 工作模式在稳定性与排障透明度上有何区别？",
+      "如何通过精细化 rule-provider 与 GEOSITE 分流降低跨境冗余流量损耗？",
+      "多协议混用环境下如何调优并发连接、嗅探设置与节点故障转移阈值？"
+    ],
+    "related_client_slugs": ["clash-verge", "sing-box", "surge"],
     "related_brand_ids": [],
     "updated_at": "2027-01-01"
   }
